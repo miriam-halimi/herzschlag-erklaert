@@ -1,0 +1,1421 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Angaben für die Link-Vorschau in WhatsApp & Co. Das Bild liegt als web/vorschau.jpg neben der Seite. -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://herzschlag-erklaert.netlify.app/">
+<meta property="og:title" content="Herzschlag – Reise ins Innere des Herzens">
+<meta property="og:description" content="Interaktives 3D-Erklärstück: wie ein Herzschlag entsteht und was bei einem Extraschlag passiert.">
+<meta property="og:image" content="https://herzschlag-erklaert.netlify.app/vorschau.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="description" content="Interaktives 3D-Erklärstück: wie ein Herzschlag entsteht und was bei einem Extraschlag passiert.">
+<title>Herzschlag – Reise ins Innere des Herzens</title>
+<style>
+  :root { --text:#e8f4f6; --dim:#8fb0b8; --akzent:#8fefff; --rot:#ff8f7a; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; overflow:hidden; background:#04121a; color:var(--text);
+    font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif; font-weight:300; }
+  body { background:radial-gradient(ellipse at 55% 40%, #12414f 0%, #0a2a36 35%, #051820 70%, #020b10 100%); }
+  canvas#welt { position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  canvas#welt.zieht { cursor:grabbing; }
+  .vignette { position:fixed; inset:0; pointer-events:none;
+    background:radial-gradient(ellipse at center, transparent 55%, rgba(0,6,10,.65) 100%); }
+
+  header { position:fixed; left:32px; top:26px; pointer-events:none; }
+  header .ueber { font-size:11px; letter-spacing:.32em; text-transform:uppercase; color:var(--rot); }
+  header h1 { margin:6px 0 4px; font-size:34px; font-weight:300; letter-spacing:.01em; }
+  header .unter { font-size:13px; color:var(--dim); }
+
+  nav { position:fixed; left:32px; top:50%; transform:translateY(-50%); font-size:11px; letter-spacing:.22em; text-transform:uppercase; }
+  nav div, nav button { display:flex; align-items:center; gap:12px; margin:14px 0; color:#5d7e87; }
+  nav button { font:inherit; letter-spacing:inherit; text-transform:inherit; padding:4px 6px 4px 0; border:0; border-radius:4px; background:none; color:#9fc3cb; }
+  nav button:hover { background:none; color:var(--text); }
+  nav div::before, nav button::before { content:""; width:18px; height:1px; background:currentColor; transition:width .3s; }
+  nav .aktiv { color:var(--text); }
+  nav .aktiv::before { width:34px; background:var(--rot); }
+  .aus { display:none !important; }
+  #blende { position:fixed; inset:0; pointer-events:none; opacity:0; background:radial-gradient(ellipse at center, #7a1712 0%, #2a0605 80%); }
+  button#hinein { border-color:rgba(143,239,255,.7); background:rgba(143,239,255,.2); }
+  nav small { letter-spacing:.08em; text-transform:none; font-size:10px; opacity:.7; }
+
+  #linien { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; }
+  #linien line { stroke:rgba(232,244,246,.35); stroke-width:1; }
+  #linien circle { fill:rgba(232,244,246,.7); }
+  #linien .knoten { stroke:#8fefff; }
+  #linien circle.knoten { fill:rgba(143,239,255,.25); stroke-width:1.5; }
+  .marke { position:fixed; pointer-events:none; font-size:12px; white-space:nowrap; transform:translate(8px,-50%);
+    text-shadow:0 0 8px #000, 0 0 3px #000; }
+  .marke.links { transform:translate(calc(-100% - 8px),-50%); text-align:right; }
+  .marke b { font-weight:400; color:var(--text); display:block; letter-spacing:.04em; }
+  .marke.knoten b { color:var(--akzent); font-size:13px; }
+  .marke span { color:var(--dim); font-size:11px; }
+
+  .unten { position:fixed; left:0; right:0; margin:0 auto; bottom:22px; width:min(900px, calc(100% - 32px)); }
+  #karte { position:fixed; right:28px; top:50%; transform:translateY(-58%); width:330px; padding:18px 18px 14px; border-radius:14px;
+    background:rgba(6,26,34,.86); border:1px solid rgba(143,239,255,.3); backdrop-filter:blur(10px); }
+  #karte .k-ueber { font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--rot); }
+  #karte h2 { margin:6px 0 8px; font-size:20px; font-weight:400; }
+  #karte p { margin:0 0 14px; font-size:14px; line-height:1.5; color:#d5e7ea; }
+  #karte .k-knoepfe { display:flex; gap:8px; } #karte button { flex:1; }
+  body.karte-offen #text, body.karte-offen .marke, body.karte-offen #linien { display:none; }
+  .marke.klick { pointer-events:auto; cursor:pointer; }
+  .marke.klick:hover b { text-decoration:underline; }
+  @media (max-width:1000px) { #karte { position:static; transform:none; width:auto; margin:0 0 10px; } }
+  #text { min-height:44px; margin:0 6px 12px; text-align:center; font-size:16px; line-height:1.4;
+    text-shadow:0 0 12px #000, 0 0 4px #000; transition:opacity .35s; }
+  .tafel { display:flex; gap:14px; align-items:stretch; padding:12px 14px; border-radius:14px;
+    background:rgba(6,26,34,.62); border:1px solid rgba(143,239,255,.16); backdrop-filter:blur(8px); }
+  .kurven { position:relative; flex:1; min-width:0; height:118px; }
+  .kurven canvas { position:absolute; inset:0; width:100%; height:100%; }
+  .kurven .n { position:absolute; left:2px; font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--dim); }
+  .kurven .n1 { top:0; } .kurven .n2 { top:68px; }
+  .fuell { width:54px; display:flex; flex-direction:column; align-items:center; gap:6px; font-size:10px;
+    letter-spacing:.08em; color:var(--dim); text-align:center; }
+  .fuell .rohr { flex:1; width:12px; border-radius:6px; background:rgba(255,255,255,.08); position:relative; overflow:hidden; }
+  .fuell .rohr i { position:absolute; left:0; right:0; bottom:0; height:50%; background:linear-gradient(#ff9d86,#c8372d); border-radius:6px; }
+  .knoepfe { display:grid; grid-template-columns:repeat(6, 1fr); gap:8px; align-content:center; }
+  .knoepfe button { grid-column:span 2; } .knoepfe #hinein { grid-column:span 4; }
+  button { font:inherit; font-size:13px; font-weight:400; color:var(--text); cursor:pointer; padding:10px 14px; border-radius:10px;
+    border:1px solid rgba(143,239,255,.35); background:rgba(143,239,255,.08); white-space:nowrap; transition:background .2s; }
+  button:hover { background:rgba(143,239,255,.2); }
+  button:focus-visible { outline:2px solid var(--akzent); outline-offset:2px; }
+  button#extra { border-color:rgba(255,143,122,.6); background:rgba(255,143,122,.14); }
+  button#extra:hover { background:rgba(255,143,122,.3); }
+  button[disabled] { opacity:.45; cursor:default; }
+  button[aria-pressed="true"] { background:rgba(143,239,255,.28); }
+  #klapp { display:none; }
+  .last { grid-column:1 / -1; display:flex; align-items:center; gap:10px; font-size:11px; letter-spacing:.08em; color:var(--dim); }
+  .last input { flex:1; min-width:70px; accent-color:#ff8f7a; }
+  .last output { min-width:186px; text-align:right; white-space:nowrap; font-size:12px; letter-spacing:.02em; color:var(--text); }
+  .hinweis { position:fixed; right:16px; top:14px; font-size:10px; color:#5d7e87; text-align:right; max-width:240px; line-height:1.4; }
+
+  @media (max-width:760px) {
+    header { left:16px; top:14px; } header h1 { font-size:24px; }
+    header .unter { display:none; }
+    .hinweis, .marke:not(.knoten):not(.zeig), #linien :not(.knoten):not(.zeig) { display:none; }
+    /* Handy: Ebenen-Liste als schmale Zeile unter dem Titel */
+    nav { left:16px; right:16px; top:68px; transform:none; display:flex; flex-wrap:wrap; gap:0 14px; font-size:10px; letter-spacing:.1em; }
+    nav button { margin:0; padding:6px 0; gap:0; border-radius:0; border-bottom:1px solid transparent; }
+    nav button::before { display:none; }
+    nav button.aktiv { border-bottom-color:var(--rot); }
+    /* Handy: Tafel unten so flach wie möglich, damit sie die Grafik nicht verdeckt */
+    .unten { bottom:8px; width:calc(100% - 16px); }
+    .tafel { flex-wrap:wrap; gap:6px 10px; padding:8px 10px; } .knoepfe { width:100%; gap:6px; }
+    .tafel button { padding:7px 4px; font-size:12px; } .lang { display:none; }
+    .last { gap:8px; font-size:10px; } .last output { min-width:164px; font-size:11px; }
+    body.mit-schild .unten { bottom:62px; }   /* Platz für das Netlify-Schild unten rechts, sonst verdeckt es Knöpfe */
+    .kurven { height:58px; } .kurven .n { font-size:9px; } .kurven .n2 { top:31px; }
+    .fuell { width:46px; font-size:9px; gap:3px; }
+    #text { font-size:13px; min-height:0; margin:0 4px 8px; line-height:1.35; }
+    #karte { padding:12px 14px 10px; } #karte h2 { font-size:17px; margin:4px 0 6px; } #karte p { font-size:13px; margin-bottom:10px; }
+    body.karte-offen .kurven, body.karte-offen .fuell, body.karte-offen #klapp { display:none; }
+    /* Handy: Kurven einklappbar, dann bleiben unten nur die vier Knöpfe */
+    .tafel #klapp { display:block; width:100%; padding:2px 0 4px; border:0; background:none; font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--dim); text-align:right; }
+    body.ohne-kurven .kurven, body.ohne-kurven .fuell { display:none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="welt"></canvas>
+<div class="vignette"></div>
+
+<header>
+  <div class="ueber">Reise ins Innere des Herzens</div>
+  <h1>Herzschlag</h1>
+  <div class="unter">Wie der Takt entsteht, interaktiv in 3D</div>
+</header>
+
+<div id="blende"></div>
+<nav aria-label="Zoom-Ebenen">
+  <button class="aktiv">Mensch</button>
+  <button>Herz von außen</button>
+  <button>Herz von innen</button>
+  <button>Herzwand</button>
+  <button>Muskelzelle</button>
+  <button>Sarkomer</button>
+</nav>
+
+<svg id="linien" aria-hidden="true"></svg>
+<div id="marken"></div>
+
+<div class="hinweis">Vereinfachte Darstellung zum Verstehen.<br>Medizinisch noch nicht gegengelesen.<br>Ziehen = drehen · Mausrad = zoomen<br>Teil oder Beschriftung anklicken = Erklärung</div>
+
+<div class="unten">
+  <aside id="karte" class="aus" aria-live="polite">
+    <div class="k-ueber"></div>
+    <h2></h2>
+    <p></p>
+    <div class="k-knoepfe"><button id="k-weiter">Weiter</button><button id="k-zu">Schließen</button></div>
+  </aside>
+  <div id="text" aria-live="polite"></div>
+  <div class="tafel">
+    <button id="klapp" aria-expanded="true">Kurven ausblenden ▾</button>
+    <div class="kurven">
+      <span class="n n1">EKG · der Strom</span>
+      <span class="n n2">Puls · was ankommt</span>
+      <canvas id="kurve"></canvas>
+    </div>
+    <div class="fuell"><div class="rohr"><i id="fuellung"></i></div>Füllung Kammer</div>
+    <div class="knoepfe">
+      <button id="zurueck" disabled>‹ Zurück</button>
+      <button id="hinein">Ins Herz hineinsehen</button>
+      <button id="tour">Schritt für Schritt</button>
+      <button id="extra">Extraschlag<span class="lang"> auslösen</span></button>
+      <button id="lupe" aria-pressed="false">Zeitlupe</button>
+      <label class="last" for="puls"><span>Belastung</span><input id="puls" type="range" min="50" max="160" step="1" value="60" aria-label="Belastung: Puls pro Minute"><output id="pulsWert" for="puls">Puls 60 · 1,0× Blut pro Minute</output></label>
+    </div>
+  </div>
+</div>
+
+<script src="three.min.js"></script>
+<script>
+"use strict";
+// ---------- Grundgerüst ----------
+const welt = document.getElementById('welt');
+const renderer = new THREE.WebGLRenderer({ canvas: welt, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x06202a, 0.055);
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+let kameraAbstand = 9.4;
+
+scene.add(new THREE.HemisphereLight(0x9fdcec, 0x1a0806, 0.75));
+const haupt = new THREE.DirectionalLight(0xfff0e0, 2.4); haupt.position.set(-3, 5, 6); scene.add(haupt);
+const rand = new THREE.DirectionalLight(0x58d8f0, 2.2); rand.position.set(4, 1.5, -6); scene.add(rand);
+const fuellLicht = new THREE.DirectionalLight(0xff7a5c, 0.7); fuellLicht.position.set(3, -3, 3); scene.add(fuellLicht);
+
+const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const gauss = (x, s) => Math.exp(-x * x / (2 * s * s));
+const rauschen = (x, y, z) => Math.sin(x * 3.1 + y * 1.7) * Math.sin(y * 4.3 + z * 2.1) * Math.sin(z * 3.7 + x * 2.9);
+
+function leuchtTextur(farbe) {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d'); const v = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  v.addColorStop(0, farbe); v.addColorStop(0.25, farbe.replace('1)', '.55)')); v.addColorStop(1, farbe.replace('1)', '0)'));
+  g.fillStyle = v; g.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
+}
+const texBlau = leuchtTextur('rgba(170,245,255,1)');
+
+// ---------- Herz ----------
+const herz = new THREE.Group(); herz.position.y = -0.45; scene.add(herz);
+const aussen = new THREE.Group(), innen = new THREE.Group();    // zwei Ansichten desselben Herzens
+herz.add(aussen); herz.add(innen); innen.visible = false;
+
+// Orte im Herz-Koordinatensystem (Blick von vorn: links im Bild = rechte Herzseite)
+const SA = new THREE.Vector3(-0.72, 1.52, 0.22);      // Sinusknoten
+const AV = new THREE.Vector3(-0.08, 0.98, 0.05);      // AV-Knoten
+const SPITZE = new THREE.Vector3(0.40, -1.20, 0.0);   // Herzspitze
+const EKTOP = new THREE.Vector3(0.85, -0.10, 0.35);   // Ursprung des Extraschlags
+const BAHN = [AV, new THREE.Vector3(0.05, 0.0, 0.05), SPITZE];
+
+// Dauer der Erregungs-Ausbreitung in Sekunden
+const D_VORHOF = 0.09, D_KAMMER = 0.08, D_EXTRA = 0.16;
+// Belastung: Diese Werte hängen vom Puls ab und werden in lastSetzen() laufend nachgeführt (Startwerte = Ruhe, 60 pro Minute).
+// TAKT = Abstand der Schläge, AV_PAUSE = Bremse am AV-Knoten, SYST = Dauer des Auswurfs, FUELL_TAU = wie schnell sich die Kammer füllt,
+// EF = ausgeworfener Anteil, FLUSS = Tempo der Blutkörperchen, REFR = Erholzeit der Kammer.
+let AV_PAUSE = 0.16, TAKT = 1.0, puls = 60, pulsSoll = 60, SYST = 0.30, FUELL_TAU = 0.9, EF = 0.60, FLUSS = 1, REFR = 0.55, ruheKraft = 1;
+function lastSetzen(dt) {
+  puls += (pulsSoll - puls) * (1 - Math.exp(-dt * 1.2));                    // der Puls stellt sich über einige Sekunden um
+  const b = Math.max(-0.1, Math.min(1, (puls - 60) / 100));                  // 0 = Ruhe, 1 = 160 pro Minute
+  TAKT = 60 / puls; AV_PAUSE = 0.16 - 0.05 * b; SYST = 0.30 - 0.11 * b;      // die Füllpause schrumpft stark, der Auswurf nur wenig
+  FUELL_TAU = 0.9 * Math.exp(-1.8 * b); EF = 0.60 + 0.15 * b;                // unter Belastung füllt sich die Kammer schneller und wirft mehr aus
+  FLUSS = 1 + 1.5 * Math.max(0, b); REFR = Math.min(0.55, TAKT * 0.62);
+}
+
+const UVor = { uT: { value: -10 }, uMode: { value: 0 }, uW: { value: 0.014 } };
+const UKam = { uT: { value: -10 }, uMode: { value: 0 }, uW: { value: 0.014 } };
+
+// Baut die leuchtende Stromwelle in das Standard-Material ein:
+// jeder Punkt der Oberfläche kennt seinen Zeitpunkt (aAct), an dem der Strom ihn erreicht.
+function mitStromwelle(mat, U, glas) {     // glas = durchsichtige Hülle: die Welle macht sie an der Stelle sichtbarer
+  mat.onBeforeCompile = sh => {
+    sh.uniforms.uT = U.uT; sh.uniforms.uMode = U.uMode; sh.uniforms.uW = U.uW;
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float aAct; attribute float aAct2; uniform float uMode; varying float vAct;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvAct = mix(aAct, aAct2, uMode);');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uT; uniform float uW; varying float vAct;')
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        float dA = uT - vAct;
+        float welle = exp(-dA*dA/(2.0*uW*uW)) + 0.5*step(0.0,dA)*exp(-max(dA,0.0)/0.04);
+        welle = clamp(welle, 0.0, 1.0);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.03,0.22,0.5), welle*0.9);   // Muskel wird blau statt nur heller
+        totalEmissiveRadiance += vec3(0.02,0.38,1.0) * welle * welle * 0.8;` + (glas ? '\ndiffuseColor.a = min(1.0, diffuseColor.a + welle * 0.6);' : ''));
+  };
+  mat.customProgramCacheKey = () => glas ? 'welle-glas' : 'welle';
+  return mat;
+}
+const muskel = farbe => new THREE.MeshPhysicalMaterial({
+  color: farbe, roughness: 0.42, metalness: 0.0, clearcoat: 0.7, clearcoatRoughness: 0.35,
+  sheen: 0.35, sheenColor: new THREE.Color(0xff6a50), sheenRoughness: 0.6, emissive: 0x2a0503, emissiveIntensity: 0.6 });
+
+// Kammern: eine Kugel, zur Herzform verzogen
+let kammern;
+{
+  const g = new THREE.SphereGeometry(1, 128, 96); g.rotateY(-Math.PI / 2);
+  const p = g.attributes.position, n = p.count;
+  const act = new Float32Array(n), act2 = new Float32Array(n);
+  // Leitungsbahn (His-Bündel) als Punktfolge: der Strom läuft schnell die Bahn entlang, dann in die Wand
+  const bahn = []; let laenge = 0;
+  for (let i = 0; i <= 20; i++) {
+    const u = i / 20, a = u < 0.5 ? BAHN[0].clone().lerp(BAHN[1], u * 2) : BAHN[1].clone().lerp(BAHN[2], u * 2 - 1);
+    if (i) laenge += a.distanceTo(bahn[i - 1].p);
+    bahn.push({ p: a, s: laenge });
+  }
+  let max1 = 0, max2 = 0; const v = new THREE.Vector3();
+  for (let i = 0; i < n; i++) {
+    let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const t = (y + 1) / 2, w = 0.34 + 0.66 * smooth(0, 0.8, t);
+    x *= w * 1.05; z *= w * 0.9;
+    if (y > 0.55) y = 0.55 + (y - 0.55) * 0.5;
+    y *= 1.3;
+    const achse = (1 - t) * (1 - t) * 0.42;
+    const furche = Math.exp(-Math.pow((x + achse - (-0.22 + 0.62 * (1 - t))) / 0.08, 2)) * smooth(0.03, 0.3, t);
+    z *= 1 - 0.09 * furche; x *= 1 - 0.03 * furche;
+    const r = Math.hypot(x, z) || 1, b = rauschen(x * 2.2, y * 2.2, z * 2.2) * 0.022;
+    x += x / r * b + achse; z += z / r * b;
+    p.setXYZ(i, x, y, z); v.set(x, y, z);
+    let m = 1e9; for (const q of bahn) m = Math.min(m, q.s * 0.35 + v.distanceTo(q.p));
+    act[i] = m; max1 = Math.max(max1, m);
+    act2[i] = v.distanceTo(EKTOP); max2 = Math.max(max2, act2[i]);
+  }
+  for (let i = 0; i < n; i++) { act[i] = act[i] / max1 * D_KAMMER; act2[i] = act2[i] / max2 * D_EXTRA; }
+  g.setAttribute('aAct', new THREE.BufferAttribute(act, 1));
+  g.setAttribute('aAct2', new THREE.BufferAttribute(act2, 1));
+  g.computeBoundingBox(); const oben = g.boundingBox.max.y;
+  g.translate(0, -oben, 0); g.computeVertexNormals();   // Drehpunkt an der Herzbasis: die Spitze zieht nach oben
+  kammern = new THREE.Mesh(g, mitStromwelle(muskel(0xb5352c), UKam));
+  kammern.position.y = oben; aussen.add(kammern);
+}
+
+// Vorhöfe
+function vorhof(mitte, mass, beule) {
+  const g = new THREE.SphereGeometry(1, 72, 56); g.rotateY(-Math.PI / 2);
+  const p = g.attributes.position, n = p.count, act = new Float32Array(n), v = new THREE.Vector3();
+  for (let i = 0; i < n; i++) {
+    v.fromBufferAttribute(p, i);
+    const naehe = Math.exp(-v.distanceToSquared(beule) / 0.35);       // Herzohr: kleine Ausbuchtung
+    const k = 1 + 0.28 * naehe + rauschen(v.x * 3, v.y * 3, v.z * 3) * 0.05;
+    v.multiplyScalar(k).multiply(mass);
+    p.setXYZ(i, v.x, v.y, v.z);
+    act[i] = Math.min(1, v.add(mitte).distanceTo(SA) / 1.75) * D_VORHOF;
+  }
+  g.setAttribute('aAct', new THREE.BufferAttribute(act, 1));
+  g.setAttribute('aAct2', new THREE.BufferAttribute(act, 1));
+  g.computeVertexNormals();
+  const m = new THREE.Mesh(g, mitStromwelle(muskel(0xa83a33), UVor));
+  m.position.copy(mitte); aussen.add(m); return m;
+}
+const vorhofR = vorhof(new THREE.Vector3(-0.58, 1.2, 0.08), new THREE.Vector3(0.56, 0.5, 0.52), new THREE.Vector3(0.5, 0.2, 0.84).normalize());
+const vorhofL = vorhof(new THREE.Vector3(0.42, 1.22, -0.32), new THREE.Vector3(0.56, 0.48, 0.5), new THREE.Vector3(0.6, 0.1, 0.8).normalize());
+
+// Gefäße
+function rohr(punkte, radius, farbe, durchsichtig) {
+  const kurve = new THREE.CatmullRomCurve3(punkte.map(a => new THREE.Vector3(...a)));
+  const mat = new THREE.MeshPhysicalMaterial({ color: farbe, roughness: 0.35, clearcoat: 0.8, clearcoatRoughness: 0.3,
+    emissive: farbe, emissiveIntensity: 0.08, side: THREE.DoubleSide,
+    transparent: !!durchsichtig, opacity: durchsichtig ? 0.42 : 1, depthWrite: !durchsichtig });
+  const m = new THREE.Mesh(new THREE.TubeGeometry(kurve, 64, radius, 24, false), mat);
+  aussen.add(m); return { kurve, mesh: m, mat };
+}
+const aorta = rohr([[0.05, 0.9, 0.12], [0.0, 1.75, 0.1], [0.3, 2.3, -0.05], [0.8, 2.25, -0.35], [1.0, 1.7, -0.55], [1.0, 1.0, -0.6]], 0.21, 0xd8574a, true);
+rohr([[0.22, 2.2, 0.0], [0.2, 2.85, 0.02]], 0.075, 0xd8574a);
+rohr([[0.48, 2.3, -0.15], [0.52, 2.9, -0.15]], 0.075, 0xd8574a);
+rohr([[0.72, 2.25, -0.3], [0.85, 2.8, -0.32]], 0.075, 0xd8574a);
+const lungenader = rohr([[-0.2, 0.9, 0.42], [0.0, 1.45, 0.42], [0.45, 1.8, 0.22], [1.05, 1.85, -0.05]], 0.185, 0x6878d8, true);   // Lungenschlagader, durchsichtig wie die Aorta
+lungenader.mat.opacity = 0.58; lungenader.mat.emissiveIntensity = 0.25;
+rohr([[-0.66, 2.75, 0.02], [-0.64, 2.0, 0.04], [-0.6, 1.35, 0.06]], 0.17, 0x4a5aa0);                      // obere Hohlvene
+
+// Knoten als leuchtende Punkte + wandernder Impuls
+function punkt(ort, groesse, gruppe) {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: texBlau, blending: THREE.AdditiveBlending, depthTest: false, transparent: true, opacity: 0.35 }));
+  s.position.copy(ort); s.scale.setScalar(groesse); (gruppe || aussen).add(s); return s;
+}
+const pSA = punkt(SA, 0.3), pAV = punkt(AV, 0.26), impuls = punkt(SA, 0.42);
+const impulsLicht = new THREE.PointLight(0x7fe8ff, 0, 3.5); aussen.add(impulsLicht);
+
+// ---------- Herz von innen: Schnittbild als Relief ----------
+// Das Innere wird als Formel beschrieben (Abstand zu Hohlräumen und Gefäßen) und daraus ein Relief gerechnet:
+// Wände stehen vorn, Hohlräume liegen vertieft. So schließen alle Gefäße sauber an.
+const kap = (ax, ay, bx, by, r) => (x, y) => {
+  const px = x - ax, py = y - ay, dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, (px * dx + py * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(px - dx * t, py - dy * t) - r;
+};
+const ell = (cx, cy, rx, ry) => (x, y) => (Math.hypot((x - cx) / rx, (y - cy) / ry) - 1) * Math.min(rx, ry);
+const F_MUSKEL = new THREE.Color(0xc4574c), F_VORHOF = new THREE.Color(0xbd6156), F_GEF_BLAU = new THREE.Color(0x6f79c0), F_GEF_ROT = new THREE.Color(0xdc7b6a),
+  F_BODEN_BLAU = new THREE.Color(0x231d48), F_BODEN_ROT = new THREE.Color(0x4a100e), F_AUSSEN = new THREE.Color(0x8a2a24);
+// d = Form, t = Wandstärke, teil: 0 Vorhof, 1 Kammer, 2 Gefäß; blut: 1 blau (verbraucht), 2 rot (frisch), 0 = nur Muskel
+const BAU = [
+  { d: ell(-0.9, 1.15, 0.42, 0.38), t: 0.09, teil: 0, blut: 1, w: F_VORHOF },              // rechter Vorhof
+  { d: ell(0.95, 1.2, 0.42, 0.36), t: 0.09, teil: 0, blut: 2, w: F_VORHOF },               // linker Vorhof
+  { d: kap(-0.62, 0.42, -0.22, -0.6, 0.24), t: 0.12, teil: 1, blut: 1, w: F_MUSKEL },      // rechte Kammer
+  { d: kap(0.62, 0.42, 0.42, -0.85, 0.30), t: 0.24, teil: 1, blut: 2, w: F_MUSKEL },       // linke Kammer (dickere Wand)
+  { d: kap(-0.82, 0.85, -0.66, 0.5, 0.16), t: 0.09, teil: 1, blut: 1, w: F_MUSKEL },       // Durchgang Vorhof → Kammer rechts
+  { d: kap(0.75, 0.9, 0.62, 0.5, 0.16), t: 0.09, teil: 1, blut: 2, w: F_MUSKEL },          // Durchgang links
+  { d: kap(-0.45, 0.35, -0.24, 0.95, 0.13), t: 0.08, teil: 1, blut: 1, w: F_MUSKEL },      // Ausgang zur Lungenschlagader
+  { d: kap(-0.24, 0.95, -0.3, 2.7, 0.14), t: 0.07, teil: 2, blut: 1, w: F_GEF_BLAU },      // Lungenschlagader
+  { d: kap(0.4, 0.4, 0.2, 0.95, 0.14), t: 0.08, teil: 1, blut: 2, w: F_MUSKEL },           // Ausgang zur Aorta
+  { d: kap(0.2, 0.95, 0.3, 2.7, 0.14), t: 0.07, teil: 2, blut: 2, w: F_GEF_ROT },          // Aorta
+  { d: kap(-1.0, 2.7, -0.9, 1.5, 0.13), t: 0.06, teil: 2, blut: 1, w: F_GEF_BLAU },        // obere Hohlvene
+  { d: kap(-1.7, -0.15, -1.15, 0.95, 0.11), t: 0.06, teil: 2, blut: 1, w: F_GEF_BLAU },    // untere Hohlvene
+  { d: kap(2.1, 1.55, 1.25, 1.27, 0.10), t: 0.06, teil: 2, blut: 2, w: F_GEF_ROT },        // Lungenvenen
+  { d: kap(2.1, 0.87, 1.3, 1.08, 0.09), t: 0.06, teil: 2, blut: 2, w: F_GEF_ROT },
+  { d: kap(-0.15, 0.35, 0.38, -0.85, 0.62), t: 0, teil: 1, blut: 0, w: F_MUSKEL },         // Muskelmasse: gibt dem Ganzen die Herzform
+  { d: kap(0.5, 0.4, 0.42, -0.85, 0.56), t: 0, teil: 1, blut: 0, w: F_MUSKEL },
+  { d: ell(0.0, 0.9, 0.8, 0.42), t: 0, teil: 0, blut: 0, w: F_VORHOF }                     // Herzbasis zwischen den Vorhöfen
+];
+const SA2 = new THREE.Vector3(-1.12, 1.48, 0.14), AV2 = new THREE.Vector3(-0.52, 0.72, 0.14), EKTOP2 = [0.95, -0.2];
+const BAHN2 = [[-0.52, 0.72], [-0.05, 0.45], [0.03, -0.3], [0.12, -0.75], [0.4, -1.3]];
+// Hohlräume, die sich zusammenziehen: Achse a→b, Radius, aktuelle Stärke (wird je Bild gesetzt)
+const UQ = {
+  uA: { value: [new THREE.Vector2(-0.62, 0.42), new THREE.Vector2(0.62, 0.42), new THREE.Vector2(-0.9, 1.15), new THREE.Vector2(0.95, 1.2)] },
+  uB: { value: [new THREE.Vector2(-0.22, -0.6), new THREE.Vector2(0.42, -0.85), new THREE.Vector2(-0.9, 1.15), new THREE.Vector2(0.95, 1.2)] },
+  uRc: { value: [0.24, 0.30, 0.42, 0.42] }, uS: { value: [0, 0, 0, 0] }
+};
+// Hervorhebung: bis zu vier helle Stellen (x, y, Radius), uDimm = wie stark der Rest abgedunkelt wird
+const UF = { uFok: { value: [new THREE.Vector3(99, 99, 0.001), new THREE.Vector3(99, 99, 0.001), new THREE.Vector3(99, 99, 0.001), new THREE.Vector3(99, 99, 0.001)] }, uDimm: { value: 0 } };
+// dieselbe Verformung wie im Shader unten, für die Blutkörperchen
+function quetsch(p) {
+  for (let k = 0; k < 4; k++) {
+    const a = UQ.uA.value[k], b = UQ.uB.value[k], abx = b.x - a.x, aby = b.y - a.y, l = abx * abx + aby * aby;
+    const t = l > 0 ? Math.max(0, Math.min(1, ((p.x - a.x) * abx + (p.y - a.y) * aby) / l)) : 1;
+    const dx = p.x - (a.x + abx * t), dy = p.y - (a.y + aby * t), r = Math.hypot(dx, dy), rc = UQ.uRc.value[k];
+    const f = UQ.uS.value[k] * (r < rc ? 1 : Math.exp(-Math.pow((r - rc) / 0.22, 2))) * (0.35 + 0.65 * t);
+    p.x -= dx * f; p.y -= dy * f;
+  }
+}
+{
+  const X0 = -1.75, Y0 = -1.6, H = 0.0125, NX = 301, NY = 329, n = NX * NY;
+  const pos = new Float32Array(n * 3), col = new Float32Array(n * 3), act = new Float32Array(n), act2 = new Float32Array(n),
+    teil = new Float32Array(n), wand = new Float32Array(n), aus = new Float32Array(n), f = new THREE.Color(), fw = new THREE.Color();
+  const bahn = []; let bl = 0;
+  for (let i = 0; i < BAHN2.length - 1; i++) for (let j = 0; j < 8; j++) {
+    const u = j / 8, q = [BAHN2[i][0] + (BAHN2[i + 1][0] - BAHN2[i][0]) * u, BAHN2[i][1] + (BAHN2[i + 1][1] - BAHN2[i][1]) * u];
+    if (bahn.length) bl += Math.hypot(q[0] - bahn[bahn.length - 1].x, q[1] - bahn[bahn.length - 1].y);
+    bahn.push({ x: q[0], y: q[1], s: bl });
+  }
+  let max1 = 0, max2 = 0;
+  for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
+    const k = j * NX + i, x = X0 + i * H, y = Y0 + j * H;
+    let B = 1e9, bk = null, S = 1e9, sk = null, ws = 0; fw.setRGB(0, 0, 0);
+    for (const c of BAU) {
+      const d = c.d(x, y), s = d - c.t;
+      if (c.blut && d < B) { B = d; bk = c; }
+      if (s < S) { S = s; sk = c; }
+      const w = Math.exp(-Math.max(s, -0.5) * 40); ws += w; fw.r += c.w.r * w; fw.g += c.w.g * w; fw.b += c.w.b * w;
+    }
+    fw.multiplyScalar(1 / ws);
+    const weg = y > 2.05 || x > 1.85 || x < -1.5;                      // Gefäße enden offen am Bildrand
+    let z;
+    if (B < 0) {
+      const tief = smooth(0, -0.07, B); z = 0.12 - 0.42 * tief;
+      f.copy(fw).lerp(bk.blut === 1 ? F_BODEN_BLAU : F_BODEN_ROT, tief); wand[k] = 1 - tief;
+    } else if (S < 0) { z = 0.12 - 0.1 * smooth(-0.07, 0, S); f.copy(fw); wand[k] = 1; }
+    else { const r = smooth(0, 0.07, S); z = 0.02 - 0.26 * r; f.copy(fw).lerp(F_AUSSEN, r); wand[k] = 1; }
+    pos.set([x, y, z], k * 3); col.set([f.r, f.g, f.b], k * 3); aus[k] = weg ? 9 : S;
+    teil[k] = sk.teil;
+    if (sk.teil === 0) act[k] = act2[k] = Math.min(1, Math.hypot(x - SA2.x, y - SA2.y) / 2.6) * D_VORHOF;
+    else if (sk.teil === 1) {
+      let m = 1e9; for (const q of bahn) m = Math.min(m, q.s * 0.35 + Math.hypot(x - q.x, y - q.y));
+      act[k] = m; act2[k] = Math.hypot(x - EKTOP2[0], y - EKTOP2[1]);
+      if (S < 0.07) { max1 = Math.max(max1, m); max2 = Math.max(max2, act2[k]); }
+    }
+  }
+  for (let k = 0; k < n; k++) if (teil[k] === 1) { act[k] = Math.min(1, act[k] / max1) * D_KAMMER; act2[k] = Math.min(1, act2[k] / max2) * D_EXTRA; }
+  const idx = [];
+  for (let j = 0; j < NY - 1; j++) for (let i = 0; i < NX - 1; i++) {
+    const a = j * NX + i, b = a + 1, c = a + NX, d = c + 1;
+    if (Math.min(aus[a], aus[b], aus[c], aus[d]) > 0.07 || Math.max(aus[a], aus[b], aus[c], aus[d]) >= 9) continue;
+    idx.push(a, b, c, b, d, c);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  g.setAttribute('aAct', new THREE.BufferAttribute(act, 1)); g.setAttribute('aAct2', new THREE.BufferAttribute(act2, 1));
+  g.setAttribute('aTeil', new THREE.BufferAttribute(teil, 1)); g.setAttribute('aWand', new THREE.BufferAttribute(wand, 1));
+  g.setIndex(idx); g.computeVertexNormals();
+  const mat = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.5, clearcoat: 0.5, clearcoatRoughness: 0.4, side: THREE.DoubleSide });
+  mat.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, UQ, UF, { uTV: UVor.uT, uTK: UKam.uT, uMode: UKam.uMode, uW: UKam.uW });
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', `#include <common>
+        attribute float aAct; attribute float aAct2; attribute float aTeil; attribute float aWand;
+        uniform float uMode; uniform vec2 uA[4]; uniform vec2 uB[4]; uniform float uRc[4]; uniform float uS[4];
+        varying float vAct; varying float vTeil; varying float vWand; varying vec2 vXY;`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        vAct = mix(aAct, aAct2, uMode); vTeil = aTeil; vWand = aWand; vXY = position.xy;
+        for (int k = 0; k < 4; k++) {
+          vec2 ab = uB[k] - uA[k]; float l = dot(ab, ab);
+          float t = l > 0.0 ? clamp(dot(transformed.xy - uA[k], ab) / l, 0.0, 1.0) : 1.0;
+          vec2 d = transformed.xy - (uA[k] + ab * t); float r = length(d);
+          float g = r < uRc[k] ? 1.0 : exp(-pow((r - uRc[k]) / 0.22, 2.0));
+          transformed.xy -= d * uS[k] * g * mix(0.35, 1.0, t);
+        }`);
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uTV; uniform float uTK; uniform float uW; uniform vec3 uFok[4]; uniform float uDimm; varying float vAct; varying float vTeil; varying float vWand; varying vec2 vXY;')
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        float fk = 0.0;
+        for (int k = 0; k < 4; k++) fk = max(fk, 1.0 - smoothstep(uFok[k].z * 0.75, uFok[k].z * 1.2, distance(vXY, uFok[k].xy)));
+        diffuseColor.rgb *= mix(1.0, mix(0.3, 1.0, fk), uDimm);
+        float uT = vTeil < 0.5 ? uTV : uTK; if (vTeil > 1.5) uT = -10.0;
+        float dA = uT - vAct;
+        float welle = exp(-dA*dA/(2.0*uW*uW)) + 0.5*step(0.0,dA)*exp(-max(dA,0.0)/0.04);
+        welle = clamp(welle, 0.0, 1.0) * vWand;
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.03,0.22,0.5), welle*0.9);
+        totalEmissiveRadiance += vec3(0.02,0.38,1.0) * welle * welle * 0.8;`);
+  };
+  innen.add(new THREE.Mesh(g, mat));
+}
+const pSA2 = punkt(SA2, 0.3, innen), pAV2 = punkt(AV2, 0.26, innen);
+
+// Herzklappen: je zwei Segel, die am Rand der Öffnung hängen. richtung = Flussrichtung, av = zwischen Vorhof und Kammer
+const KLAPPEN = [
+  { x: -0.74, y: 0.68, rx: 0.16, ry: -0.35, r: 0.16, av: true }, { x: 0.69, y: 0.7, rx: -0.13, ry: -0.4, r: 0.16, av: true },
+  { x: -0.36, y: 0.6, rx: 0.21, ry: 0.6, r: 0.13, av: false }, { x: 0.31, y: 0.65, rx: -0.2, ry: 0.55, r: 0.14, av: false }
+];
+{
+  const mat = new THREE.MeshStandardMaterial({ color: 0xf3dccb, roughness: 0.6 });
+  for (const K of KLAPPEN) {
+    const l = Math.hypot(K.rx, K.ry), fx = K.rx / l, fy = K.ry / l; K.segel = [];
+    for (const sg of [1, -1]) {
+      const g = new THREE.BoxGeometry(K.r * 1.02, 0.035, 0.38); g.translate(K.r * 0.51, 0, 0);
+      const m = new THREE.Mesh(g, mat), zx = sg * fy, zy = -sg * fx;                 // geschlossen: zeigt quer zur Mitte
+      m.position.set(K.x - zx * K.r, K.y - zy * K.r, -0.1);
+      m.userData = { zu: Math.atan2(zy, zx), dreh: Math.sign(zx * fy - zy * fx) };
+      innen.add(m); K.segel.push(m);
+    }
+  }
+}
+
+// Blut im Inneren: rechte Herzseite blau (verbraucht), linke rot (frisch).
+// Die Anzahl der Körperchen in der Kammer folgt direkt der Füllung F.
+const SEITEN = [
+  { farbe: new THREE.Color(0x5f7bea), venen: [[[-0.946, 2.05], [-0.9, 1.5]], [[-1.5, 0.25], [-1.15, 0.95]]], vorhof: [-0.9, 1.15, 0.33, 0.29],
+    klappe: [-0.74, 0.68], kam: [-0.62, 0.42, -0.22, -0.6, 0.17], raus: [[-0.45, 0.35], [-0.24, 0.95], [-0.278, 2.05]] },
+  { farbe: new THREE.Color(0xe2463b), venen: [[[1.85, 1.47], [1.25, 1.27]], [[1.85, 0.93], [1.3, 1.08]]], vorhof: [0.95, 1.2, 0.33, 0.27],
+    klappe: [0.69, 0.7], kam: [0.62, 0.42, 0.42, -0.85, 0.23], raus: [[0.4, 0.4], [0.2, 0.95], [0.263, 2.05]] }
+];
+const NV = 34, blut = []; let blutMesh;
+const imVorhof = S => { const w = Math.random() * 6.283, r = Math.sqrt(Math.random()); return [S.vorhof[0] + Math.cos(w) * r * S.vorhof[2], S.vorhof[1] + Math.sin(w) * r * S.vorhof[3]]; };
+const inKammer = S => { const t = Math.random(), w = Math.random() * 6.283, r = Math.sqrt(Math.random()) * S.kam[4];
+  return [S.kam[0] + (S.kam[2] - S.kam[0]) * t + Math.cos(w) * r, S.kam[1] + (S.kam[3] - S.kam[1]) * t + Math.sin(w) * r]; };
+function aufBahn(c, punkte, tempo) {
+  c.bahn = punkte; c.bs = 0; c.v = tempo; c.bl = [0]; c.tor = null;      // tor = Stelle auf dem Weg, an der eine Klappe liegt (siehe blutBewegen)
+  for (let i = 1; i < punkte.length; i++) c.bl.push(c.bl[i - 1] + Math.hypot(punkte[i][0] - punkte[i - 1][0], punkte[i][1] - punkte[i - 1][1]));
+}
+function bahnOrt(c) {                       // Ort auf der Bahn, in Gefäßen leicht seitlich versetzt
+  let i = 1; while (i < c.bl.length - 1 && c.bs > c.bl[i]) i++;
+  const a = c.bahn[i - 1], b = c.bahn[i], l = c.bl[i] - c.bl[i - 1] || 1, u = Math.min(1, Math.max(0, (c.bs - c.bl[i - 1]) / l));
+  const seit = (c.zone === 'vene' || c.zone === 'arterie') ? c.seit * 0.075 * Math.min(1, c.bs / 0.3) : 0;
+  c.x = a[0] + (b[0] - a[0]) * u - (b[1] - a[1]) / l * seit; c.y = a[1] + (b[1] - a[1]) * u + (b[0] - a[0]) / l * seit;
+}
+function inVene(c) { c.zone = 'vene'; const v = SEITEN[c.s].venen[Math.random() < 0.6 ? 0 : 1]; c.x = v[0][0]; c.y = v[0][1]; aufBahn(c, v, 1.2 * FLUSS); }
+{
+  const g = new THREE.SphereGeometry(1, 14, 10), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) * 0.34 * (0.42 + 0.58 * smooth(0, 0.85, Math.hypot(p.getX(i), p.getZ(i)))));
+  g.computeVertexNormals();
+  blutMesh = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ roughness: 0.45 }), 200);
+  blutMesh.frustumCulled = false; innen.add(blutMesh);
+  for (let s = 0; s < 2; s++) for (let i = 0; i < 100; i++) {
+    const S = SEITEN[s], c = { s, seit: Math.random() * 2 - 1, z: -0.24 + Math.random() * 0.24, ph: Math.random() * 6.283,
+      dreh: new THREE.Vector3(Math.random() * 6, Math.random() * 6, Math.random() * 6), bahn: null, x: 0, y: 0 };
+    if (i < NV) { c.zone = 'kammer'; [c.hx, c.hy] = inKammer(S); c.x = c.hx; c.y = c.hy; }
+    else if (i < 60) { c.zone = 'vorhof'; [c.hx, c.hy] = imVorhof(S); c.x = c.hx; c.y = c.hy; }
+    else if (i < 80) { inVene(c); c.bs = Math.random() * c.bl[c.bl.length - 1]; }
+    else { c.zone = 'arterie'; aufBahn(c, S.raus, 2.4); c.bs = Math.random() * c.bl[c.bl.length - 1]; }
+    blut.push(c);
+  }
+}
+let avK = 1, slK = 0, systolenEnde = -10; const blutFarbe = new THREE.Color();
+const nah = (c, o) => Math.hypot(c.x - o[0], c.y - o[1]);
+function blutBewegen(dt, uhr) {
+  const pumpt = !!systole && sim >= systole.t0, avOffen = !pumpt && sim - systolenEnde > 0.04;
+  avK += ((avOffen ? 1 : 0) - avK) * Math.min(1, dt * 22); slK += ((pumpt ? 1 : 0) - slK) * Math.min(1, dt * 22);
+  for (const K of KLAPPEN) for (const m of K.segel) m.rotation.z = m.userData.zu + m.userData.dreh * 1.2 * (K.av ? avK : slK);
+
+  const soll = Math.round(F * NV);
+  for (let s = 0; s < 2; s++) {
+    const S = SEITEN[s]; let nK = 0; for (const c of blut) if (c.s === s && c.zone === 'kammer') nK++;
+    for (let z = 0; z < 2 && avOffen && nK < soll; z++) {            // Kammer füllt sich aus dem Vorhof
+      let b = null; for (const c of blut) if (c.s === s && c.zone === 'vorhof' && !c.bahn && (!b || nah(c, S.klappe) < nah(b, S.klappe))) b = c;
+      if (!b) break;
+      b.zone = 'kammer'; [b.hx, b.hy] = inKammer(S); aufBahn(b, [[b.x, b.y], S.klappe, [b.hx, b.hy]], 2.0 * FLUSS); nK++;
+      b.tor = b.bl[1]; b.torAv = true;                                // Weg führt durch die Klappe zwischen Vorhof und Kammer
+    }
+    for (let z = 0; z < 3 && pumpt && nK > soll; z++) {              // Kammer wirft aus
+      let b = null; for (const c of blut) if (c.s === s && c.zone === 'kammer' && !c.bahn && (!b || nah(c, S.raus[0]) < nah(b, S.raus[0]))) b = c;
+      if (!b) break;
+      b.zone = 'arterie'; aufBahn(b, [[b.x, b.y], ...S.raus], 2.4 * FLUSS); nK--;
+      b.tor = b.bl[1] + 0.43 * (b.bl[2] - b.bl[1]); b.torAv = false;  // Weg führt durch die Ausgangsklappe
+    }
+  }
+  for (let i = 0; i < blut.length; i++) {
+    const c = blut[i];
+    if (c.bahn) {
+      const weiter = c.bs + c.v * dt;
+      // Klappe geschlossen: was sie noch nicht passiert hat, kommt nicht mehr durch und bleibt, wo es herkam
+      if (c.tor !== null && c.bs < c.tor && weiter >= c.tor - 0.05 && (c.torAv ? avK : slK) < 0.5) {
+        c.bahn = null; c.tor = null;
+        if (c.torAv) { c.zone = 'vorhof'; [c.hx, c.hy] = imVorhof(SEITEN[c.s]); } else { c.zone = 'kammer'; [c.hx, c.hy] = inKammer(SEITEN[c.s]); }
+        continue;
+      }
+      c.bs = weiter; bahnOrt(c);
+      if (c.bs >= c.bl[c.bl.length - 1]) {
+        c.bahn = null;
+        if (c.zone === 'vene') { c.zone = 'vorhof'; [c.hx, c.hy] = imVorhof(SEITEN[c.s]); }
+        else if (c.zone === 'arterie') { c.s = 1 - c.s; inVene(c); }     // über Lunge bzw. Körper zur anderen Herzseite
+      }
+    } else {
+      const k = Math.min(1, dt * 5);
+      c.x += (c.hx + 0.03 * Math.sin(uhr * 1.3 + c.ph) - c.x) * k; c.y += (c.hy + 0.03 * Math.cos(uhr * 1.1 + c.ph * 2) - c.y) * k;
+    }
+    hilf.position.set(c.x, c.y, c.z); quetsch(hilf.position);
+    hilf.rotation.set(c.dreh.x + uhr * 0.7, c.dreh.y, c.dreh.z + uhr * 0.5); hilf.scale.setScalar(0.046); hilf.updateMatrix();
+    blutMesh.setMatrixAt(i, hilf.matrix);
+    blutMesh.setColorAt(i, blutFarbe.copy(SEITEN[c.s].farbe).multiplyScalar(1 - UF.uDimm.value * (1 - imFokus(c.x, c.y)) * 0.75));
+  }
+  blutMesh.instanceMatrix.needsUpdate = true; blutMesh.instanceColor.needsUpdate = true;
+}
+
+// ---------- Blutkörperchen ----------
+const N_UMGEBUNG = 70, N_AUSWURF = 90;
+let zellen, zellenBlau; const zelle = [];
+{
+  const g = new THREE.SphereGeometry(1, 20, 14), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const r = Math.hypot(p.getX(i), p.getZ(i));
+    p.setY(i, p.getY(i) * 0.34 * (0.42 + 0.58 * smooth(0, 0.85, r)));   // eingedellte Scheibe
+  }
+  g.computeVertexNormals();
+  zellen = new THREE.InstancedMesh(g,new THREE.MeshStandardMaterial({ color: 0xc2342a, roughness: 0.5, emissive: 0x3a0806 }), N_UMGEBUNG + N_AUSWURF);
+  zellen.frustumCulled = false; scene.add(zellen);
+  // dieselbe Menge noch einmal in Blau: verbrauchtes Blut, das gleichzeitig durch die Lungenschlagader ausgeworfen wird
+  zellenBlau = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: 0x8fa6ff, roughness: 0.5, emissive: 0x1a3aa8 }), N_AUSWURF);
+  zellenBlau.frustumCulled = false; scene.add(zellenBlau);
+  const z = Math.random;
+  for (let i = 0; i < N_UMGEBUNG + N_AUSWURF; i++) {
+    const umg = i < N_UMGEBUNG, vorn = umg && i % 6 === 0;
+    zelle.push({
+      umg, u: 9, start: 0,
+      pos: new THREE.Vector3(vorn ? (z() < .5 ? -1 : 1) * (3.5 + z() * 3) : (z() - .5) * 16, (z() - .5) * 9, vorn ? z() * 2 : -2 - z() * 7),
+      vel: new THREE.Vector3(0.08 + z() * 0.22, (z() - .5) * 0.08, 0),
+      versatz: new THREE.Vector3(z() - .5, z() - .5, z() - .5).multiplyScalar(0.22),
+      dreh: new THREE.Vector3(z() * 6, z() * 6, z() * 6), dv: new THREE.Vector3(z() - .5, z() - .5, z() - .5),
+      gr: umg ? 0.14 + z() * 0.2 : 0.05 + z() * 0.02
+    });
+  }
+}
+const hilf = new THREE.Object3D();
+function auswurf(menge, zeit) {
+  let frei = Math.round(menge);
+  for (const c of zelle) if (!c.umg && c.u > 3 && frei-- > 0) { c.u = 0; c.start = zeit + Math.random() * 0.14; }
+}
+function zellenBewegen(dt, sim) {
+  for (let i = 0; i < zelle.length; i++) {
+    const c = zelle[i]; let s = c.gr;
+    c.dreh.addScaledVector(c.dv, dt * 0.6);
+    if (c.umg) {
+      c.pos.addScaledVector(c.vel, dt); c.pos.y += Math.sin(sim * 0.5 + i) * dt * 0.05;
+      if (c.pos.x > 9) c.pos.x = -9;
+      hilf.position.copy(c.pos); if (ebene >= 2) s = 0;        // beim Menschen und in den Zell-Ebenen keine Blutkörperchen (falscher Maßstab)
+    } else {
+      if (sim >= c.start && c.u <= 3) c.u += dt * 1.25 * FLUSS;
+      if (c.u > 3 || sim < c.start || ebene !== 0) s = 0;
+      else {
+        const u = Math.min(c.u, 1);
+        aorta.kurve.getPointAt(u, hilf.position).add(c.versatz);
+        if (c.u > 1) { hilf.position.y -= (c.u - 1) * 1.1; hilf.position.addScaledVector(c.versatz, (c.u - 1) * 3); s *= 1 - (c.u - 1) / 2; }
+        herz.localToWorld(hilf.position);
+      }
+    }
+    hilf.rotation.set(c.dreh.x, c.dreh.y, c.dreh.z); hilf.scale.setScalar(s); hilf.updateMatrix();
+    zellen.setMatrixAt(i, hilf.matrix);
+    if (!c.umg) {                                              // blaues Gegenstück: gleicher Takt, Weg durch die Lungenschlagader zur Seite hinaus
+      if (s > 0) {
+        lungenader.kurve.getPointAt(Math.min(c.u, 1), hilf.position).addScaledVector(c.versatz, 0.85);
+        if (c.u > 1) { hilf.position.x += (c.u - 1) * 1.1; hilf.position.addScaledVector(c.versatz, (c.u - 1) * 3); }
+        herz.localToWorld(hilf.position); hilf.updateMatrix();
+      }
+      zellenBlau.setMatrixAt(i - N_UMGEBUNG, hilf.matrix);
+    }
+  }
+  zellen.instanceMatrix.needsUpdate = true; zellenBlau.instanceMatrix.needsUpdate = true;
+}
+
+// ---------- Umgebung: Schwebeteilchen und Blasen ----------
+{
+  const n = 520, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), f = new THREE.Color();
+  for (let i = 0; i < n; i++) {
+    pos.set([(Math.random() - .5) * 22, (Math.random() - .5) * 13, -9 + Math.random() * 13], i * 3);
+    f.setHSL(0.48 + Math.random() * 0.1, 0.7, 0.45 + Math.random() * 0.3); col.set([f.r, f.g, f.b], i * 3);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  var staub = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.16, map: texBlau, vertexColors: true, transparent: true, opacity: 0.55,
+    blending: THREE.AdditiveBlending, depthWrite: false }));
+  scene.add(staub);
+  const bm = new THREE.MeshPhysicalMaterial({ color: 0x2f9fb0, roughness: 0.15, transparent: true, opacity: 0.22, emissive: 0x0b4a58, emissiveIntensity: 0.9, depthWrite: false });
+  var blasen = [];
+  for (let i = 0; i < 16; i++) {
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.25 + Math.random() * 0.75, 32, 24), bm);
+    b.position.set((Math.random() < .5 ? -1 : 1) * (2.6 + Math.random() * 6), (Math.random() - .5) * 8, -1 - Math.random() * 7);
+    b.userData.p = Math.random() * 6; scene.add(b); blasen.push(b);
+  }
+}
+
+// ---------- Der Mensch drumherum (Einstieg): gläserne Figur, das Herz sitzt verkleinert in der Brust ----------
+const KLEIN = 0.16;                                           // so stark wird das Herz in dieser Ansicht verkleinert
+const mensch = new THREE.Group(); mensch.position.copy(herz.position); mensch.visible = false; scene.add(mensch);
+let herzSchein, hautMat, knochenMat, lungeMat, menschE = 0;
+{
+  // Glas-Material: die Ränder leuchten, die Mitte bleibt durchsichtig. basis > 0 lässt auch die Fläche schimmern (Knochen).
+  const glas = (stark, farbe, basis) => new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false,
+    // Licht nur hinzufügen, die Durchsicht auf den Seitenhintergrund nicht verändern (sonst wird die Figur schwarz)
+    blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
+    uniforms: { uFarbe: { value: new THREE.Color(farbe) }, uStark: { value: stark }, uBasis: { value: basis } },
+    vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
+    fragmentShader: 'uniform vec3 uFarbe; uniform float uStark; uniform float uBasis; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.2); gl_FragColor = vec4(uFarbe * (uBasis + f) * uStark, 1.0); }'
+  });
+  hautMat = glas(0.7, 0x6fdcf0, 0.03); knochenMat = glas(0.55, 0xfff1dc, 0.22); lungeMat = glas(0.3, 0x6fdcf0, 0.04);
+  const figur = new THREE.Group(); figur.position.set(-0.1, 0.45, 0); mensch.add(figur);   // Körpermitte liegt etwas rechts vom Herzen (vom Betrachter aus links)
+  const dazu = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z || 0); figur.add(m); return m; };
+  const kugel = new THREE.SphereGeometry(1, 28, 20);
+  const oval = (mat, x, y, z, sx, sy, sz) => { const m = dazu(kugel, mat, x, y, z); m.scale.set(sx, sy, sz); return m; };
+  const dreh = (pts, mat) => dazu(new THREE.LatheGeometry(new THREE.SplineCurve(pts.map(p => new THREE.Vector2(p[0], p[1]))).getPoints(60)
+    .map(p => (p.x = Math.max(p.x, 0.001), p)), 40), mat, 0, 0, 0);
+  // Gliedmaße als ein durchgehender Drehkörper von a nach b, radien = [[Anteil der Länge, Radius], ...] (keine sichtbaren Gelenkkugeln)
+  const glied = (ax, ay, bx, by, radien) => {
+    const l = Math.hypot(bx - ax, by - ay), m = dreh(radien.map(p => [p[1], (p[0] - 0.5) * l]), hautMat);
+    m.position.set((ax + bx) / 2, (ay + by) / 2, 0); m.rotation.z = -Math.atan2(bx - ax, by - ay);
+  };
+  const knochen = (ax, ay, bx, by, r, z) => {
+    const m = dazu(new THREE.CapsuleGeometry(r, Math.hypot(bx - ax, by - ay), 6, 14), knochenMat, (ax + bx) / 2, (ay + by) / 2, z);
+    m.rotation.z = -Math.atan2(bx - ax, by - ay);
+  };
+
+  // --- Haut ---
+  dreh([[0.001, -1.95], [0.36, -1.92], [0.5, -1.7], [0.5, -1.45], [0.43, -1.05], [0.47, -0.6], [0.56, -0.2],
+    [0.6, 0.02], [0.55, 0.2], [0.3, 0.3], [0.13, 0.36], [0.12, 0.5]], hautMat).scale.z = 0.55;                                    // Rumpf mit Hals
+  dreh([[0.11, 0.46], [0.17, 0.54], [0.25, 0.66], [0.285, 0.82], [0.27, 0.98], [0.16, 1.12], [0.001, 1.15]], hautMat).scale.x = 0.9;   // Kopf
+  // --- Skelett ---
+  oval(knochenMat, 0, 0.86, 0, 0.235, 0.27, 0.26); oval(knochenMat, 0, 0.62, 0.04, 0.17, 0.12, 0.19);                             // Schädel, Kiefer
+  const wirbel = new THREE.CylinderGeometry(0.05, 0.05, 0.055, 12);
+  for (let i = 0; i < 26; i++) dazu(wirbel, knochenMat, 0, 0.5 - i * 0.084, -0.16 + 0.05 * Math.sin(i / 25 * Math.PI * 2));        // Wirbelsäule
+  const breite = [0.3, 0.4, 0.46, 0.5, 0.52, 0.53, 0.52, 0.5, 0.47, 0.43];
+  for (let i = 0; i < 10; i++) {                                                                                                  // Rippen: obere 7 geschlossen, untere vorn offen
+    const g = new THREE.TorusGeometry(1, 0.04, 6, 56, i < 7 ? Math.PI * 2 : Math.PI * 1.5); if (i >= 7) g.rotateZ(Math.PI * 0.75);
+    const m = dazu(g, knochenMat, 0, 0.1 - i * 0.09, -0.02); m.rotation.x = Math.PI / 2 + 0.22; m.scale.set(breite[i], 0.2 + 0.08 * Math.min(1, i / 4), 0.45);
+  }
+  dazu(new THREE.BoxGeometry(0.08, 0.5, 0.03), knochenMat, 0, -0.18, 0.27);                                                       // Brustbein
+  const becken = dazu(new THREE.TorusGeometry(1, 0.09, 6, 40), knochenMat, 0, -1.66, 0); becken.rotation.x = Math.PI / 2 - 0.45; becken.scale.set(0.3, 0.2, 0.5);
+  for (const s of [-1, 1]) {
+    glied(s * 0.6, 0.14, s * 0.82, -1.85, [[0, 0.001], [0.04, 0.1], [0.15, 0.115], [0.45, 0.085], [0.6, 0.088], [0.95, 0.055], [1, 0.001]]);   // Arm
+    oval(hautMat, s * 0.84, -1.98, 0, 0.065, 0.15, 0.04);                                                                          // Hand
+    glied(s * 0.24, -1.72, s * 0.26, -4.02, [[0, 0.001], [0.04, 0.17], [0.2, 0.185], [0.5, 0.12], [0.66, 0.13], [0.95, 0.07], [1, 0.001]]);   // Bein
+    oval(hautMat, s * 0.26, -4.1, 0.1, 0.09, 0.055, 0.2);                                                                          // Fuß
+    oval(lungeMat, s * 0.27, -0.25, 0, 0.21, 0.42, 0.17);                                                                          // Lungenflügel
+    knochen(s * 0.05, 0.14, s * 0.56, 0.2, 0.022, 0.18);                                                                           // Schlüsselbein
+    oval(knochenMat, s * 0.27, -1.52, -0.05, 0.13, 0.17, 0.04).rotation.z = s * 0.45;                                              // Beckenschaufel
+    knochen(s * 0.6, 0.1, s * 0.72, -0.86, 0.036); knochen(s * 0.72, -0.9, s * 0.8, -1.8, 0.022, 0.03); knochen(s * 0.74, -0.9, s * 0.83, -1.8, 0.02, -0.03);   // Oberarm, Speiche, Elle
+    oval(knochenMat, s * 0.84, -1.96, 0, 0.045, 0.11, 0.025);                                                                      // Handknochen
+    knochen(s * 0.2, -1.72, s * 0.25, -2.9, 0.045); oval(knochenMat, s * 0.25, -2.93, 0.05, 0.055, 0.055, 0.055);                  // Oberschenkel, Kniescheibe
+    knochen(s * 0.25, -2.98, s * 0.25, -3.98, 0.038); knochen(s * 0.31, -3.0, s * 0.3, -3.96, 0.018);                              // Schienbein, Wadenbein
+    oval(knochenMat, s * 0.26, -4.07, 0.09, 0.06, 0.035, 0.17);                                                                    // Fußknochen
+  }
+  herzSchein = new THREE.Sprite(new THREE.SpriteMaterial({ map: leuchtTextur('rgba(255,130,100,1)'), blending: THREE.AdditiveBlending, depthTest: false, transparent: true, opacity: 0.4 }));
+  herzSchein.position.set(0, 0.06, 0); herzSchein.scale.setScalar(1.5); mensch.add(herzSchein);
+}
+
+// ---------- Tiefere Ebenen (ENTWURF): Herzwand, Muskelzelle, Sarkomer ----------
+// Jede Ebene ist eine eigene Gruppe am Herzen und nur in ihrer Ansicht sichtbar. Alle drei folgen demselben Herzschlag:
+// zug = wie stark der Muskel gerade zieht (0 bis etwa 1,25), ca = wie viel Kalzium gerade da ist (0 bis 1).
+const MITTE_Y = 0.5;
+const wandG = new THREE.Group(), zellG = new THREE.Group(), sarkoG = new THREE.Group();
+for (const g of [wandG, zellG, sarkoG]) { g.position.y = MITTE_Y; g.visible = false; herz.add(g); }
+const liegend = (r, l, seg, hoehen, offen) => { const g = new THREE.CylinderGeometry(r, r, l, seg || 16, hoehen || 1, !!offen); g.rotateZ(Math.PI / 2); return g; };   // Zylinder entlang der x-Achse
+const schlauch = (gruppe, punkte, radius, mat) => {
+  const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(punkte.map(a => new THREE.Vector3(...a))), 48, radius, 12, false), mat);
+  gruppe.add(m); return m;
+};
+
+// --- Herzwand: ein Stück Wand, die Lagen stufenweise freigelegt (innen = hinten, außen = vorn) ---
+let wandMuskel, purkinjeMat;
+{
+  const X0 = -1.7, Y0 = -0.95, Y1 = 0.95, R = 0.085, LAGEN = 5, DZ = 0.175, STUFE = 0.55, faser = [];
+  wandMuskel = new THREE.Group(); wandG.add(wandMuskel);
+  for (let i = 0; i < LAGEN; i++) {
+    const X1 = 1.15 - i * STUFE, w = (60 - i * 30) * Math.PI / 180, ux = Math.cos(w), uy = Math.sin(w), z = (i - 2) * DZ;
+    for (let d = -3; d <= 3; d += R * 2.06) {                // parallele Fasern, jede auf das Rechteck der Lage zugeschnitten
+      const px = (X0 + X1) / 2 - uy * d, py = ux * d; let t0 = -9, t1 = 9;
+      if (Math.abs(ux) > 1e-6) { const a = (X0 - px) / ux, b = (X1 - px) / ux; t0 = Math.max(t0, Math.min(a, b)); t1 = Math.min(t1, Math.max(a, b)); }
+      else if (px < X0 || px > X1) continue;
+      if (Math.abs(uy) > 1e-6) { const a = (Y0 - py) / uy, b = (Y1 - py) / uy; t0 = Math.max(t0, Math.min(a, b)); t1 = Math.min(t1, Math.max(a, b)); }
+      else if (py < Y0 || py > Y1) continue;
+      if (t1 - t0 < 0.12) continue;
+      faser.push({ x: px + ux * (t0 + t1) / 2, y: py + uy * (t0 + t1) / 2, z, w, l: t1 - t0, lage: i });
+    }
+  }
+  const g = liegend(1, 1, 14), n = faser.length, a1 = new Float32Array(n), a2 = new Float32Array(n), f = new THREE.Color();
+  const fasern = new THREE.InstancedMesh(g, mitStromwelle(muskel(0xc23a30), UKam), n); fasern.frustumCulled = false;
+  faser.forEach((q, k) => {
+    a1[k] = q.lage / (LAGEN - 1) * D_KAMMER;                                   // normaler Schlag: von innen nach außen
+    a2[k] = Math.min(1, Math.hypot(q.x + 1.2, q.y - 0.6) / 3) * D_EXTRA;       // Extraschlag: von einer Stelle in der Wand aus
+    hilf.position.set(q.x, q.y, q.z); hilf.rotation.set(0, 0, q.w); hilf.scale.set(q.l, R, R); hilf.updateMatrix();
+    fasern.setMatrixAt(k, hilf.matrix); fasern.setColorAt(k, f.setScalar(0.72 + 0.09 * q.lage));
+  });
+  g.setAttribute('aAct', new THREE.InstancedBufferAttribute(a1, 1)); g.setAttribute('aAct2', new THREE.InstancedBufferAttribute(a2, 1));
+  wandMuskel.add(fasern);
+  const haut = (farbe, op) => new THREE.MeshPhysicalMaterial({ color: farbe, roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.3,
+    transparent: op < 1, opacity: op, depthWrite: op >= 1 });
+  const zi = -2 * DZ - R, za = 2 * DZ + R;                                     // Innen- und Außenfläche der Muskelschicht
+  const endo = new THREE.Mesh(new THREE.BoxGeometry(3.6, 1.9, 0.05), haut(0xf0c4b4, 1)); endo.position.set(0.1, 0, zi - 0.03); wandMuskel.add(endo);
+  purkinjeMat = new THREE.MeshStandardMaterial({ color: 0xf3e2a2, roughness: 0.5, emissive: 0x1e7fff, emissiveIntensity: 0 });
+  schlauch(wandMuskel, [[1.45, 0.95, zi + 0.03], [1.55, 0.4, zi + 0.03], [1.45, -0.2, zi + 0.03], [1.58, -0.95, zi + 0.03]], 0.038, purkinjeMat);
+  schlauch(wandMuskel, [[1.55, 0.4, zi + 0.03], [1.72, 0.1, zi + 0.03], [1.75, -0.55, zi + 0.03]], 0.026, purkinjeMat);
+  schlauch(wandMuskel, [[1.45, -0.2, zi + 0.03], [1.32, -0.55, zi + 0.03], [1.36, -0.95, zi + 0.03]], 0.026, purkinjeMat);
+  const epi = new THREE.Mesh(new THREE.BoxGeometry(0.65, 1.9, 0.04), haut(0xf2dcae, 0.5)); epi.position.set(-1.375, 0, za + 0.03); wandMuskel.add(epi);
+  const gef = farbe => new THREE.MeshPhysicalMaterial({ color: farbe, roughness: 0.35, clearcoat: 0.8, emissive: farbe, emissiveIntensity: 0.12 });
+  schlauch(wandMuskel, [[-1.5, 0.95, za + 0.1], [-1.44, 0.3, za + 0.1], [-1.52, -0.4, za + 0.1], [-1.46, -0.95, za + 0.1]], 0.065, gef(0xd8574a));
+  schlauch(wandMuskel, [[-1.44, 0.3, za + 0.1], [-1.28, 0.05, za + 0.06], [-1.12, -0.1, za - 0.06]], 0.03, gef(0xd8574a));   // Ast taucht in den Muskel
+  schlauch(wandMuskel, [[-1.25, 0.95, za + 0.09], [-1.28, 0.5, za + 0.09], [-1.2, -0.95, za + 0.09]], 0.05, gef(0x5562a8));
+}
+
+// --- Muskelzelle: eine Zelle im Verband, Hülle durchsichtig, innen Muskelfäden, Kraftwerke, Zellkern ---
+let glanzL, glanzR, mitoMat;
+{
+  // Streifenmuster der Muskelfäden: ein Glied (Sarkomer) als Farbverlauf, entlang des Fadens wiederholt
+  const c = document.createElement('canvas'); c.width = 4; c.height = 64;
+  const cx = c.getContext('2d'), v = cx.createLinearGradient(0, 0, 0, 64);
+  [[0, '#6e2222'], [0.05, '#f2b09f'], [0.2, '#f2b09f'], [0.27, '#b23a30'], [0.44, '#b23a30'], [0.5, '#cf6a58'], [0.56, '#b23a30'],
+    [0.73, '#b23a30'], [0.8, '#f2b09f'], [0.95, '#f2b09f'], [1, '#6e2222']].forEach(s => v.addColorStop(s[0], s[1]));
+  cx.fillStyle = v; cx.fillRect(0, 0, 4, 64);
+  const streifen = n => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, n); t.colorSpace = THREE.SRGBColorSpace; return t; };
+  mitoMat = new THREE.MeshStandardMaterial({ color: 0xffa64d, roughness: 0.4, emissive: 0xff6a10, emissiveIntensity: 0.45 });
+  const kernMat = new THREE.MeshPhysicalMaterial({ color: 0x8f78dc, roughness: 0.35, clearcoat: 0.6, emissive: 0x2a1a70, emissiveIntensity: 0.5 });
+  const mitoGeo = new THREE.CapsuleGeometry(0.042, 0.11, 4, 10); mitoGeo.rotateZ(Math.PI / 2);
+  const kugel = new THREE.SphereGeometry(1, 28, 20);
+  // Eine Zelle: r = Radius, l = Länge. Rückgabe: Gruppe (in z etwas flacher).
+  const bauZelle = (r, l, x, y, dreh) => {
+    const G = new THREE.Group(); G.position.set(x, y, 0); G.rotation.z = dreh; G.scale.z = 0.8; zellG.add(G);
+    const hg = liegend(r, l, 48, 24, true), p = hg.attributes.position, a1 = new Float32Array(p.count), a2 = new Float32Array(p.count);
+    for (let i = 0; i < p.count; i++) { const u = (x + p.getX(i) + 3.4) / 6.6; a1[i] = u * 0.09; a2[i] = (1 - u) * 0.12; }   // Strom läuft von links nach rechts durch den Verband
+    hg.setAttribute('aAct', new THREE.BufferAttribute(a1, 1)); hg.setAttribute('aAct2', new THREE.BufferAttribute(a2, 1));
+    const hm = mitStromwelle(new THREE.MeshPhysicalMaterial({ color: 0xf2a898, roughness: 0.2, clearcoat: 1, transparent: true, opacity: 0.2,
+      side: THREE.DoubleSide, depthWrite: false }), UKam, true);
+    const huelle = new THREE.Mesh(hg, hm); huelle.renderOrder = 2; G.add(huelle);
+    const n = r > 0.4 ? 8 : 5, fm = new THREE.MeshPhysicalMaterial({ map: streifen(Math.round(l * 5)), roughness: 0.45, clearcoat: 0.5, emissive: 0x2a0503, emissiveIntensity: 0.5 });
+    const fg = liegend(r * 0.17, l - 0.06, 16);
+    for (let k = 0; k < n; k++) { const w = k / n * 6.283, m = new THREE.Mesh(fg, fm); m.position.set(0, Math.cos(w) * r * 0.6, Math.sin(w) * r * 0.6); G.add(m); }
+    const kern = new THREE.Mesh(kugel, kernMat); kern.scale.set(r * 0.55, r * 0.27, r * 0.27); G.add(kern);
+    const orte = [];
+    for (let k = 0; k < n; k++) for (let px = -l / 2 + 0.22; px < l / 2 - 0.15; px += 0.3) orte.push([px + (Math.random() - .5) * 0.1, (k + 0.5) / n * 6.283, r * 0.83]);
+    for (let i = 0; i < l * 7; i++) { const px = (Math.random() - .5) * (l - 0.4); if (Math.abs(px) > r * 0.75) orte.push([px, Math.random() * 6.283, r * 0.2]); }
+    const mito = new THREE.InstancedMesh(mitoGeo, mitoMat, orte.length);
+    orte.forEach((o, i) => { hilf.position.set(o[0], Math.cos(o[1]) * o[2], Math.sin(o[1]) * o[2]); hilf.rotation.set(0, 0, (Math.random() - .5) * 0.5);
+      hilf.scale.setScalar(r > 0.4 ? 1 : 0.75); hilf.updateMatrix(); mito.setMatrixAt(i, hilf.matrix); });
+    G.add(mito); return G;
+  };
+  const mitte = bauZelle(0.56, 2.6, 0, 0, 0);
+  bauZelle(0.56, 2.0, -2.34, 0, 0);                                     // Nachbarin links
+  bauZelle(0.3, 1.7, 1.33 + 0.84, 0.3 + 0.13, 0.15); bauZelle(0.3, 1.7, 1.33 + 0.84, -0.3 - 0.13, -0.15);   // rechts teilt sich der Verband: zwei Nachbarinnen
+  const glanz = x => { const mat = new THREE.MeshStandardMaterial({ color: 0xffe1c8, roughness: 0.5, emissive: 0x2a8cff, emissiveIntensity: 0 });
+    const m = new THREE.Mesh(liegend(0.575, 0.045, 40), mat); m.position.x = x; mitte.add(m); return mat; };
+  glanzL = glanz(-1.32); glanzR = glanz(1.32);
+}
+
+// --- Sarkomer: dicke Fäden (Myosin) in der Mitte, dünne Fäden (Aktin) an den beiden Endscheiben ---
+let sarkoBewegen;
+{
+  const A = 0.42, AL = 1.15, SL = 0.22, ML = 1.5, dick = [[0, 0]], duenn = [];
+  for (let k = 0; k < 6; k++) dick.push([Math.cos(k * Math.PI / 3) * A, Math.sin(k * Math.PI / 3) * A]);
+  for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) for (const m of [1, 2]) {      // dünne Fäden sitzen in den Lücken zwischen je drei dicken
+    const y = (i + j / 2 + m * 0.5) * A, z = (j * 0.866 + m * 0.2887) * A;
+    if (Math.hypot(y, z) < 0.72) duenn.push([y, z]);
+  }
+  const myosin = new THREE.InstancedMesh(liegend(0.05, ML, 14), new THREE.MeshPhysicalMaterial({ color: 0xd04a3c, roughness: 0.4, clearcoat: 0.6, emissive: 0x3a0806, emissiveIntensity: 0.6 }), dick.length);
+  dick.forEach((d, i) => { hilf.position.set(0, d[0], d[1]); hilf.rotation.set(0, 0, 0); hilf.scale.setScalar(1); hilf.updateMatrix(); myosin.setMatrixAt(i, hilf.matrix); });
+  sarkoG.add(myosin);
+  const aktin = new THREE.InstancedMesh(liegend(0.02, 1, 8), new THREE.MeshStandardMaterial({ color: 0xf6e3b4, roughness: 0.45, emissive: 0x5a4a20, emissiveIntensity: 0.5 }), duenn.length * 4);
+  aktin.frustumCulled = false; sarkoG.add(aktin);
+  // Köpfchen: sitzen spiralig auf beiden Hälften jedes dicken Fadens, die Mitte bleibt frei
+  const kopf = [];
+  for (const d of dick) for (const s of [-1, 1]) for (let i = 0; i < 7; i++) kopf.push({ y: d[0], z: d[1], x: s * (0.14 + i * 0.092), w: i * 1.047 + (s > 0 ? 0.5 : 0), ph: Math.random() * 6.283 });
+  const kg = new THREE.SphereGeometry(1, 10, 8);
+  const koepfe = new THREE.InstancedMesh(kg, new THREE.MeshStandardMaterial({ color: 0xffb35a, roughness: 0.4, emissive: 0xff6a10, emissiveIntensity: 0.35 }), kopf.length);
+  koepfe.frustumCulled = false; sarkoG.add(koepfe);
+  const zMat = new THREE.MeshPhysicalMaterial({ color: 0x9d90ea, roughness: 0.3, clearcoat: 0.7, transparent: true, opacity: 0.72, depthWrite: false, emissive: 0x2a1a70, emissiveIntensity: 0.6 });
+  const zL = new THREE.Mesh(liegend(0.86, 0.035, 48), zMat), zR = new THREE.Mesh(liegend(0.86, 0.035, 48), zMat);
+  zL.renderOrder = zR.renderOrder = 2; sarkoG.add(zL); sarkoG.add(zR);
+  const nCa = 140, cp = new Float32Array(nCa * 3);
+  for (let i = 0; i < nCa; i++) { const w = Math.random() * 6.283, r = Math.sqrt(Math.random()) * 0.8; cp.set([(Math.random() - .5) * 2.1, Math.cos(w) * r, Math.sin(w) * r], i * 3); }
+  const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.BufferAttribute(cp, 3));
+  const kalzium = new THREE.Points(cg, new THREE.PointsMaterial({ size: 0.24, map: leuchtTextur('rgba(255,228,120,1)'), transparent: true, opacity: 0,
+    blending: THREE.AdditiveBlending, depthWrite: false }));
+  sarkoG.add(kalzium); sarkoG.scale.setScalar(1.25);
+  const oben = new THREE.Vector3(0, 1, 0), richt = new THREE.Vector3();
+  sarkoBewegen = (zug, ca, takt) => {
+    const z = (2.7 - 0.42 * zug) / 2;                        // halbe Länge: die Endscheiben rücken zusammen, die Fäden bleiben gleich lang
+    zL.position.x = -z; zR.position.x = z;
+    hilf.rotation.set(0, 0, 0);
+    duenn.forEach((d, i) => {
+      for (let s = 0; s < 2; s++) {
+        const v = s ? 1 : -1;
+        hilf.position.set(v * (z - AL / 2), d[0], d[1]); hilf.scale.set(AL, 1, 1); hilf.updateMatrix(); aktin.setMatrixAt(i * 4 + s, hilf.matrix);
+        hilf.position.set(v * (z + SL / 2), d[0], d[1]); hilf.scale.set(SL, 1, 1); hilf.updateMatrix(); aktin.setMatrixAt(i * 4 + 2 + s, hilf.matrix);   // Ansatz des Nachbar-Sarkomers
+      }
+    });
+    aktin.instanceMatrix.needsUpdate = true;
+    kopf.forEach((k, i) => {                                 // mit Kalzium richten sich die Köpfchen auf und rudern zur Mitte
+      const ruder = ca * (0.5 + 0.5 * Math.sin(takt * 38 + k.ph)), ab = 0.062 + 0.022 * ca;
+      richt.set(-Math.sign(k.x) * (0.15 + 0.9 * ruder), Math.cos(k.w), Math.sin(k.w)).normalize();
+      hilf.position.set(k.x + richt.x * 0.03, k.y + Math.cos(k.w) * ab, k.z + Math.sin(k.w) * ab);
+      hilf.quaternion.setFromUnitVectors(oben, richt); hilf.scale.set(0.028, 0.06, 0.028); hilf.updateMatrix(); koepfe.setMatrixAt(i, hilf.matrix);
+    });
+    koepfe.instanceMatrix.needsUpdate = true;
+    kalzium.material.opacity = ca * 0.95; kalzium.rotation.x = takt * 0.8;
+  };
+}
+let letzteKraft = 1;
+function tiefBewegen(zug, ca, tk) {
+  if (ebene === 3) {
+    wandMuskel.scale.set(1 - 0.06 * zug, 1 - 0.06 * zug, 1 + 0.3 * zug);          // die Wand wird beim Schlag dicker
+    purkinjeMat.emissiveIntensity = UKam.uMode.value ? 0 : 2.4 * gauss(tk - 0.01, 0.03);   // Leitungsfasern leuchten nur beim normalen Schlag
+  } else if (ebene === 4) {
+    zellG.scale.set(1 - 0.1 * zug, 1 + 0.05 * zug, 1 + 0.05 * zug);                // die Zellen werden kürzer und etwas dicker
+    const um = UKam.uMode.value;                                                   // beim Extraschlag kommt der Strom von der anderen Seite
+    glanzL.emissiveIntensity = 1.8 * gauss(tk - (um ? 0.085 : 0.03), 0.02); glanzR.emissiveIntensity = 1.8 * gauss(tk - (um ? 0.037 : 0.065), 0.02);
+    mitoMat.emissiveIntensity = 0.4 + 0.6 * zug;
+  } else if (ebene === 5) sarkoBewegen(zug, ca, sim);
+}
+
+// ---------- Herzrhythmus (die eigentliche Logik) ----------
+let sim = 0, tempo = 1, lupe = false;
+let naechsterSA = 0.4, wartend = null, letzteKammer = -10, vorhofStart = -10;
+let F = 1.0;                      // Füllung der Kammer, 1 = normal gefüllt
+let systole = null;               // laufende Auswurfphase
+let extraGewuenscht = false, nachExtra = false, ablauf = false;
+const ereignisse = [];            // für EKG und Pulskurve
+
+let ebene = 0;                    // 0 = Herz von außen, 1 = Herz von innen
+
+// =====================================================================================
+// ALLE ERKLÄRTEXTE STEHEN HIER AN EINER STELLE (zum Gegenlesen und Ändern).
+// Stand: Entwurf, medizinisch noch nicht gegengelesen.
+// =====================================================================================
+const TEXTE = {
+  ruhe: [
+    'Der Sinusknoten gibt den Takt vor. Erst läuft der Strom über das Herz (blau), dann zieht sich der Muskel zusammen.',
+    'Blaue Körperchen: verbrauchtes Blut kommt aus dem Körper und wird zur Lunge gepumpt. Rote: frisches Blut kommt aus der Lunge und geht in den Körper.',
+    'Das Herz sitzt mitten in der Brust hinter dem Brustbein, zwischen den beiden Lungenflügeln. Die Spitze zeigt leicht nach links. Es ist etwa so groß wie eine Faust.',
+    // ab hier: Entwurf vom 18.11.2026 für die drei tieferen Ebenen (Herzwand, Muskelzelle, Sarkomer)
+    'Ein Stück aus der Wand der linken Kammer, etwa einen Zentimeter dick. Die Muskelfasern liegen in gekreuzten Lagen. Beim Schlag wird die Wand dicker und die Kammer dadurch enger.',
+    'Eine einzelne Herzmuskelzelle, etwa ein Zehntel Millimeter lang. Der Strom läuft über ihre Hülle (blau), dann wird sie kürzer. An den Enden gibt sie den Strom an die Nachbarzellen weiter.',
+    'Ein Sarkomer, der kleinste Baustein der Kraft, etwa zwei Tausendstel Millimeter lang. Kalzium (gelbe Punkte) gibt das Startsignal: Die dicken Fäden ziehen die dünnen zur Mitte.'
+  ],
+  // Belastung (Entwurf 18.11.2026): [langsamer als Ruhe, schneller als Ruhe]
+  belastung: [
+    'Im Schlaf oder bei tiefer Entspannung schlägt das Herz langsamer. Die Kammern haben mehr Zeit, sich zu füllen.',
+    'Unter Belastung schlägt das Herz schneller und kräftiger. Die Pause zum Füllen wird viel kürzer, das Auswerfen nur wenig. So pumpt es pro Minute ein Mehrfaches an Blut.'
+  ],
+  herzschlag: [
+    { titel: 'Füllen', text: 'Das Herz ist entspannt. Die Klappen zwischen Vorhöfen und Kammern stehen offen, das Blut strömt von oben in die Kammern. Der größte Teil der Füllung passiert jetzt, ganz ohne Pumpen.' },
+    { titel: 'Der Sinusknoten zündet', text: 'Der Taktgeber gibt einen kleinen Stromstoß ab. Der Strom läuft über beide Vorhöfe (blau). Sie ziehen sich zusammen und drücken den letzten Rest Blut in die Kammern.' },
+    { titel: 'Der AV-Knoten bremst', text: 'Der Strom kommt nur an einer Stelle zu den Kammern durch: am AV-Knoten. Der hält ihn einen Augenblick auf. So werden die Kammern erst ganz voll, bevor sie zuschlagen.' },
+    { titel: 'Die Kammern schlagen', text: 'Jetzt schießt der Strom durch die Kammerwände. Die Kammern ziehen sich zusammen. Der Druck schlägt die oberen Klappen zu und drückt die Ausgangsklappen auf: Blut strömt in Lunge und Körper. Das ist der Puls.' },
+    { titel: 'Entspannen', text: 'Die Kammern lassen los. Die Ausgangsklappen fallen zu, damit kein Blut zurückfließt. Die oberen Klappen öffnen sich wieder, und das Füllen beginnt von vorn.' }
+  ],
+  extra: [
+    { titel: 'Ein Impuls kommt zu früh', text: 'Irgendwo in der Kammerwand zündet eine Stelle von selbst, bevor der Sinusknoten an der Reihe ist. Der Strom breitet sich von dort aus, auf einem ungewohnten Weg.' },
+    { titel: 'Ein schwacher Schlag', text: 'Die Kammer hatte kaum Zeit, sich zu füllen. Sie schlägt fast leer zu. Im Puls kommt wenig oder nichts an, oft spürt man diesen Schlag gar nicht.' },
+    { titel: 'Die Pause', text: 'Der nächste reguläre Impuls vom Sinusknoten kommt pünktlich. Aber die Kammer ist nach dem Extraschlag noch nicht wieder bereit, der Impuls verpufft. Bis zum nächsten Schlag füllt sich die Kammer länger als sonst.' },
+    { titel: 'Der kräftige Schlag', text: 'Nach der langen Pause ist die Kammer praller gefüllt, und der nächste Schlag wirft mehr Blut aus als gewöhnlich. Diesen Schlag spürt man als Stolpern oder Rumpeln.' }
+  ],
+  teile: {
+    sa: { titel: 'Sinusknoten', text: 'Ein winziges Bündel besonderer Zellen in der Wand des rechten Vorhofs. Es gibt von selbst regelmäßig einen kleinen Stromstoß ab. Jeder Stoß löst einen Herzschlag aus: der natürliche Schrittmacher.' },
+    av: { titel: 'AV-Knoten', text: 'Die elektrische Verbindung zwischen Vorhöfen und Kammern. Er hält den Strom einen Augenblick auf. So haben die Vorhöfe Zeit, ihr Blut in die Kammern zu drücken, bevor diese zuschlagen.' },
+    ra: { titel: 'Rechter Vorhof', text: 'Hier kommt das verbrauchte Blut aus dem Körper an. Der Vorhof sammelt es, während die Kammer darunter pumpt. Öffnet sich die Klappe, fließt es in die rechte Kammer.' },
+    rv: { titel: 'Rechte Kammer', text: 'Sie pumpt das verbrauchte Blut in die Lunge, wo es neuen Sauerstoff aufnimmt. Der Weg ist kurz, deshalb reicht eine dünnere Muskelwand.' },
+    la: { titel: 'Linker Vorhof', text: 'Hier kommt das frische, sauerstoffreiche Blut aus der Lunge an. Es wartet, bis die Klappe zur linken Kammer aufgeht.' },
+    lv: { titel: 'Linke Kammer', text: 'Die stärkste Pumpe des Herzens. Sie drückt das frische Blut durch den ganzen Körper, daher die dicke Muskelwand. Ihren Schlag spürst du als Puls.' },
+    tri: { titel: 'Klappe rechts (Trikuspidalklappe)', text: 'Die Tür zwischen rechtem Vorhof und rechter Kammer. Sie steht offen, solange sich die Kammer füllt. Schlägt die Kammer, drückt das Blut sie zu, damit nichts zurückfließt.' },
+    mit: { titel: 'Klappe links (Mitralklappe)', text: 'Die Tür zwischen linkem Vorhof und linker Kammer. Sie steht offen, solange sich die Kammer füllt. Schlägt die Kammer, drückt das Blut sie zu, damit nichts zurückfließt.' },
+    pul: { titel: 'Ausgang zur Lunge (Pulmonalklappe)', text: 'Der Ausgang der rechten Kammer. Die Klappe öffnet sich nur, während die Kammer pumpt. Danach fällt sie zu und hält das Blut in der Lungenschlagader.' },
+    aok: { titel: 'Ausgang in den Körper (Aortenklappe)', text: 'Der Ausgang der linken Kammer. Die Klappe öffnet sich nur, während die Kammer pumpt. Danach fällt sie zu und hält das Blut in der Aorta.' },
+    ao: { titel: 'Aorta', text: 'Die Hauptschlagader. Durch sie verlässt das frische Blut das Herz und verteilt sich im ganzen Körper. Im echten Herzen macht sie einen Bogen, hier ist sie vereinfacht gerade gezeichnet.' },
+    ls: { titel: 'Lungenschlagader', text: 'Sie führt das verbrauchte Blut von der rechten Kammer zur Lunge. Dort gibt das Blut Kohlendioxid ab und nimmt Sauerstoff auf.' },
+    hv: { titel: 'Hohlvenen', text: 'Zwei große Venen bringen das verbrauchte Blut aus dem Körper zurück zum Herzen: die obere aus Kopf und Armen, die untere aus Bauch und Beinen.' },
+    lven: { titel: 'Lungenvenen', text: 'Sie bringen das frische Blut aus der Lunge zurück zum linken Vorhof.' },
+    // --- Herzwand (Entwurf 18.11.2026) ---
+    endo: { titel: 'Innenhaut (Endokard)', text: 'Eine hauchdünne, glatte Schicht kleidet das Herz von innen aus. Das Blut gleitet an ihr entlang, ohne hängen zu bleiben. Dieselbe Haut überzieht auch die Herzklappen.' },
+    purk: { titel: 'Leitungsfasern (Purkinje-Fasern)', text: 'Direkt unter der Innenhaut laufen schnelle Leitungsfasern. Sie verteilen den Strom in kurzer Zeit über die ganze Kammer. Deshalb beginnt der Schlag innen und läuft nach außen durch die Wand.' },
+    myo: { titel: 'Muskelschicht (Myokard)', text: 'Die eigentliche Pumpe und der dickste Teil der Wand. Die Fasern liegen in Lagen, jede ein Stück gegen die nächste verdreht. So wird die Kammer beim Schlag enger und zugleich leicht verdreht, ähnlich wie beim Auswringen eines Tuchs.' },
+    kranz: { titel: 'Herzkranzgefäße', text: 'Auch der Herzmuskel braucht Blut. Die Herzkranzgefäße laufen außen über das Herz und schicken feine Äste in die Wand. Der Muskel arbeitet ohne Pause und braucht ständig Nachschub an Sauerstoff.' },
+    epi: { titel: 'Außenhaut (Epikard)', text: 'Eine dünne, glatte Haut überzieht das Herz von außen. In ihr liegen die Herzkranzgefäße. Sie lässt das Herz bei jedem Schlag im Herzbeutel gleiten.' },
+    // --- Muskelzelle (Entwurf 18.11.2026) ---
+    membran: { titel: 'Zellhülle', text: 'Die Hülle der Zelle ist elektrisch geladen. Kommt der Strom an, öffnen sich in ihr winzige Schleusen, und die Erregung läuft in Sekundenbruchteilen über die ganze Zelle. Dabei strömt auch Kalzium ein, das Startsignal für die Muskelfäden.' },
+    kern: { titel: 'Zellkern', text: 'Er enthält den Bauplan der Zelle. Herzmuskelzellen teilen sich nach der Kindheit kaum noch. Die meisten begleiten dich ein Leben lang.' },
+    mito: { titel: 'Mitochondrien', text: 'Die Kraftwerke der Zelle. Sie machen aus Sauerstoff und Nährstoffen die Energie für jeden Schlag. Weil das Herz nie Pause macht, sitzen in seinen Zellen besonders viele davon.' },
+    fibr: { titel: 'Muskelfäden (Myofibrillen)', text: 'Lange Stränge, die die Zelle der Länge nach durchziehen. Jeder Strang ist eine Kette aus vielen gleichen Gliedern, den Sarkomeren. Daher kommt das Streifenmuster.' },
+    glanz: { titel: 'Verbindung zur Nachbarzelle (Glanzstreifen)', text: 'An den Enden sind die Zellen fest miteinander verzahnt, damit der Zug von Zelle zu Zelle weitergeht. Winzige Poren lassen den Strom direkt überspringen. So schlagen alle Zellen einer Kammer fast gleichzeitig.' },
+    // --- Sarkomer (Entwurf 18.11.2026) ---
+    myosin: { titel: 'Dicke Fäden (Myosin)', text: 'Aus ihnen ragen kleine Köpfchen. Ist Kalzium da, greifen die Köpfchen nach den dünnen Fäden, knicken ab und lassen wieder los, immer wieder, wie viele kleine Ruder. Jeder Ruderschlag kostet Energie aus den Mitochondrien.' },
+    aktin: { titel: 'Dünne Fäden (Aktin)', text: 'Sie hängen an den Endscheiben und reichen von beiden Seiten zur Mitte. Ziehen die Köpfchen sie zur Mitte, rücken die Endscheiben zusammen. Das Sarkomer wird kürzer, die Fäden selbst bleiben gleich lang.' },
+    zscheibe: { titel: 'Endscheibe (Z-Scheibe)', text: 'Die Grenze zwischen zwei Sarkomeren. Hier sind die dünnen Fäden verankert. Wird jedes Sarkomer einer Kette ein kleines Stück kürzer, wird die ganze Zelle kürzer.' },
+    kalzium: { titel: 'Kalzium, das Startsignal', text: 'In Ruhe sind die Greifstellen auf den dünnen Fäden verdeckt. Strömt Kalzium ein, werden sie frei, und die Köpfchen können zugreifen. Wird das Kalzium wieder weggepumpt, lässt der Muskel los. Nach einer längeren Pause steht mehr Kalzium bereit. Auch deshalb fällt der Schlag nach einem Extraschlag kräftiger aus.' }
+  }
+};
+const RUHE = TEXTE.ruhe;
+// Text unter der Grafik: bei verstelltem Puls die Erklärung zur Belastung, sonst die Beschreibung der Ansicht
+const ruheText = () => pulsSoll > 75 ? TEXTE.belastung[1] : pulsSoll < 56 ? TEXTE.belastung[0] : RUHE[ebene];
+const textEl = document.getElementById('text');
+function zeige(t) { textEl.textContent = t; }
+zeige(RUHE[0]);
+
+// Geführte Abläufe: jeder Schritt läuft verlangsamt bis zu seinem Haltepunkt (bis) und wartet dann auf „Weiter".
+// fok = Stellen, die hell bleiben (x, y, Radius), der Rest wird abgedunkelt.
+let tour = null, t0Tour = 0, tExtra = null, tBlock = null, tStark = null;
+const KAMMERN_FOK = [[-0.42, -0.05, 0.85], [0.52, -0.15, 0.9]];
+const HERZ_SCHRITTE = [
+  { fok: [[-0.74, 0.68, 0.45], [0.69, 0.7, 0.45]], tempo: () => sim < t0Tour - 0.45 ? 1 : 0.3, bis: () => sim >= t0Tour - 0.02 },
+  { fok: [[-1.12, 1.48, 0.25], [-0.9, 1.15, 0.6], [0.95, 1.2, 0.6]], tempo: () => 0.06, bis: () => sim >= t0Tour + 0.13 },
+  { fok: [[-0.52, 0.72, 0.3]], tempo: () => 0.015, bis: () => sim >= t0Tour + 0.155 },
+  { fok: KAMMERN_FOK, tempo: () => 0.11, bis: () => sim >= t0Tour + 0.5 },
+  { fok: [[-0.74, 0.68, 0.3], [0.69, 0.7, 0.3], [-0.36, 0.6, 0.25], [0.31, 0.65, 0.25]], tempo: () => 0.12, bis: () => sim >= t0Tour + 0.8 }
+].map((s, i) => Object.assign(s, TEXTE.herzschlag[i]));
+const EXTRA_SCHRITTE = [
+  { fok: [[0.95, -0.2, 0.5]], tempo: () => 0.06, bis: () => sim >= tExtra + 0.10 },
+  { fok: KAMMERN_FOK, tempo: () => 0.15, bis: () => sim >= tExtra + 0.38 },
+  { fok: [[-0.52, 0.72, 0.3], [-0.9, 1.15, 0.55], [0.95, 1.2, 0.55]], tempo: () => tBlock === null ? 0.5 : 0.12, bis: () => tBlock !== null && sim >= tBlock + 0.2 },
+  { fok: KAMMERN_FOK, tempo: () => tStark === null ? 0.5 : 0.12, bis: () => tStark !== null && sim >= tStark + 0.3 }
+].map((s, i) => Object.assign(s, TEXTE.extra[i]));
+// Anklickbare Teile der Innenansicht
+const TEILE = {
+  sa: [[-1.12, 1.48, 0.22]], av: [[-0.52, 0.72, 0.22]], ra: [[-0.9, 1.15, 0.6]], la: [[0.95, 1.2, 0.6]],
+  rv: [[-0.55, 0.2, 0.42], [-0.3, -0.4, 0.42]], lv: [[0.58, 0.2, 0.5], [0.45, -0.55, 0.5]],
+  tri: [[-0.74, 0.68, 0.26]], mit: [[0.69, 0.7, 0.26]], pul: [[-0.36, 0.6, 0.22]], aok: [[0.31, 0.65, 0.22]],
+  ao: [[0.22, 1.2, 0.3], [0.25, 1.75, 0.32]], ls: [[-0.25, 1.2, 0.3], [-0.27, 1.75, 0.32]],
+  hv: [[-0.93, 1.8, 0.3], [-1.35, 0.5, 0.32]], lven: [[1.55, 1.2, 0.42]]
+};
+
+function kammerSchlag(t, extra) {
+  letzteKammer = t;
+  UKam.uMode.value = extra ? 1 : 0; UKam.uW.value = extra ? 0.022 : 0.014;
+  const ef = extra ? 0.45 : (nachExtra ? 0.72 : EF);         // Anteil, der ausgeworfen wird
+  systole = { t0: t + 0.04, t1: t + 0.04 + SYST, F0: null, ef };
+  const kraft = F * ef / 0.6;                                // 1 = normaler Schlag
+  letzteKraft = kraft;
+  if (!extra && !nachExtra) {                                // Anzeige: Puls und gepumpte Menge pro Minute im Vergleich zur Ruhe
+    if (Math.abs(puls - 60) < 1.5) ruheKraft += (kraft - ruheKraft) * 0.3;
+    pulsEl.textContent = 'Puls ' + Math.round(puls) + ' · ' + (kraft * puls / (ruheKraft * 60)).toFixed(1).replace('.', ',') + '× Blut pro Minute';
+  }
+  ereignisse.push({ art: extra ? 'E' : 'K', t, kraft, sy: SYST });
+  auswurf(16 * kraft * kraft, t + 0.06);
+  if (extra) { nachExtra = true; tExtra = t; tBlock = tStark = null; tourStart(EXTRA_SCHRITTE); }
+  else if (nachExtra) { nachExtra = false; tStark = t; }
+}
+function schritt(dt) {
+  sim += dt; lastSetzen(dt);
+  if (sim >= naechsterSA) {                                   // Sinusknoten feuert
+    vorhofStart = naechsterSA; ereignisse.push({ art: 'V', t: vorhofStart });
+    wartend = vorhofStart + AV_PAUSE; naechsterSA += TAKT;
+  }
+  if (wartend !== null && sim >= wartend) {                   // Impuls erreicht die Kammern
+    if (wartend < letzteKammer + REFR) { if (nachExtra) tBlock = wartend; }   // Kammer noch nicht bereit: Impuls verpufft
+    else kammerSchlag(wartend, false);
+    wartend = null;
+  }
+  const seit = sim - letzteKammer;
+  if (extraGewuenscht && Math.abs(puls - 60) < 2 && wartend === null && seit >= 0.45 && seit <= 0.72) { /* Extraschlag wird nur in Ruhe gezeigt */ extraGewuenscht = false; kammerSchlag(sim, true); }
+
+  // Füllung: in der Auswurfphase sinkt sie, sonst strömt Blut nach (erst schnell, dann langsamer)
+  if (systole && sim >= systole.t0) {
+    if (systole.F0 === null) systole.F0 = F;
+    const k = Math.min(1, (sim - systole.t0) / (systole.t1 - systole.t0));
+    F = systole.F0 * (1 - systole.ef * smooth(0, 1, k));
+    if (k >= 1) { systole = null; systolenEnde = sim; }
+  } else {
+    F += (1.38 - F) * (1 - Math.exp(-dt / FUELL_TAU));
+    const a = sim - vorhofStart; if (a > 0.05 && a < 0.2) F += 0.07 * dt / 0.15;    // Vorhof drückt nach
+  }
+  while (ereignisse.length && ereignisse[0].t < sim - 3) ereignisse.shift();
+}
+function ekgWert(t) {
+  let y = 0;
+  for (const e of ereignisse) {
+    const d = t - e.t; if (d < -0.1 || d > 0.7) continue;
+    if (e.art === 'V') y += 0.13 * gauss(d - 0.05, 0.022);                                             // P-Welle
+    else if (e.art === 'K') y += -0.08 * gauss(d - 0.022, 0.007) + gauss(d - 0.04, 0.009) - 0.2 * gauss(d - 0.058, 0.008) + 0.25 * gauss(d - 0.04 - e.sy * 0.87, 0.15 * e.sy);
+    else y += 1.1 * gauss(d - 0.075, 0.03) - 0.45 * gauss(d - 0.3, 0.07);                              // breit und verformt
+  }
+  return y;
+}
+function pulsWert(t) {
+  let y = 0;
+  for (const e of ereignisse) if (e.art !== 'V') y += e.kraft * gauss(t - e.t - 0.04 - e.sy * 0.6, 0.2 * e.sy);
+  return y;
+}
+
+// ---------- Kurven zeichnen ----------
+const kv = document.getElementById('kurve'), kx = kv.getContext('2d'), FENSTER = 4;
+let gezeichnetBis = 0;
+function kurven() {
+  const w = kv.width, h = kv.height, d = 1 / 300, luecke = w * 0.035;
+  kx.lineWidth = Math.max(1.5, h / 70); kx.lineCap = 'round';
+  for (let t = gezeichnetBis; t < sim; t += d) {
+    const t2 = Math.min(t + d, sim), x1 = (t % FENSTER) / FENSTER * w, x2 = (t2 % FENSTER) / FENSTER * w;
+    if (x2 < x1) continue;
+    kx.clearRect(x2, 0, luecke, h); if (x2 + luecke > w) kx.clearRect(0, 0, x2 + luecke - w, h);
+    kx.strokeStyle = '#8fefff'; kx.beginPath(); kx.moveTo(x1, h * 0.44 - ekgWert(t) * h * 0.3); kx.lineTo(x2, h * 0.44 - ekgWert(t2) * h * 0.3); kx.stroke();
+    kx.strokeStyle = '#ff8f7a'; kx.beginPath(); kx.moveTo(x1, h * 0.95 - pulsWert(t) * h * 0.2); kx.lineTo(x2, h * 0.95 - pulsWert(t2) * h * 0.2); kx.stroke();
+  }
+  gezeichnetBis = sim;
+}
+
+// ---------- Bedienung ----------
+const knopfExtra = document.getElementById('extra'), knopfLupe = document.getElementById('lupe');
+const knopfTour = document.getElementById('tour');
+// Belastungs-Regler. Die geführten Abläufe (Schritt für Schritt, Extraschlag) sind auf den Ruhepuls abgestimmt: Sie stellen ihn vorher zurück.
+const regler = document.getElementById('puls'), pulsEl = document.getElementById('pulsWert');
+regler.oninput = () => { pulsSoll = +regler.value; if (!ablauf) zeige(ruheText()); };
+const zurRuhe = () => { pulsSoll = 60; regler.value = 60; regler.disabled = true; };
+knopfExtra.onclick = () => { extraGewuenscht = true; knopfExtra.disabled = knopfTour.disabled = true; zurRuhe(); };
+knopfLupe.onclick = () => { lupe = !lupe; knopfLupe.setAttribute('aria-pressed', lupe); };
+let drehY = -0.15, drehX = 0.05, zieht = null;
+
+// Erklärkarte: zeigt Titel und Text, hebt die genannten Stellen hervor (fokus) und fährt die Kamera heran
+const karteEl = document.getElementById('karte'), kUeber = karteEl.querySelector('.k-ueber'), kTitel = karteEl.querySelector('h2'),
+  kText = karteEl.querySelector('p'), kWeiter = document.getElementById('k-weiter'), kZu = document.getElementById('k-zu');
+let fokus = null, teilOffen = null; const kam = { x: 0, y: 0, z: 1 };
+function karte(o) {
+  kUeber.textContent = o.ueber; kTitel.textContent = o.titel; kText.textContent = o.text;
+  kWeiter.classList.toggle('aus', !o.weiter); kZu.textContent = o.weiter ? 'Beenden' : 'Schließen';
+  karteEl.classList.remove('aus'); document.body.classList.add('karte-offen');
+  fokus = { kreise: o.fok, zoom: o.zoom };
+  for (let k = 0; k < 4; k++) { const f = o.fok[k] || [99, 99, 0.001]; UF.uFok.value[k].set(f[0], f[1], f[2]); }
+}
+function karteZu() { karteEl.classList.add('aus'); document.body.classList.remove('karte-offen'); fokus = null; }
+function imFokus(x, y) {
+  if (!fokus) return 1;
+  let f = 0; for (const k of fokus.kreise) f = Math.max(f, 1 - smooth(k[2] * 0.75, k[2] * 1.2, Math.hypot(x - k[0], y - k[1])));
+  return f;
+}
+function tourKarte() {
+  const s = tour.schritte[tour.i];
+  karte({ ueber: 'Schritt ' + (tour.i + 1) + ' von ' + tour.schritte.length, titel: s.titel, text: s.text, fok: s.fok, zoom: 0.82, weiter: true });
+  kWeiter.disabled = true; kWeiter.textContent = 'läuft …';
+}
+function tourStart(schritte) {
+  teilOffen = null; tour = { schritte, i: 0, haelt: false }; ablauf = true;
+  knopfExtra.disabled = knopfTour.disabled = true; tourKarte();
+}
+function tourEnde() { tour = null; ablauf = false; knopfExtra.disabled = knopfTour.disabled = regler.disabled = false; karteZu(); zeige(ruheText()); }
+kWeiter.onclick = () => {
+  if (!tour || !tour.haelt) return;
+  if (tour.i === tour.schritte.length - 1) return tourEnde();
+  tour.i++; tour.haelt = false; tourKarte();
+};
+kZu.onclick = () => { if (tour) tourEnde(); else teilZu(); };
+knopfTour.onclick = () => {
+  if (tour || tourWartet || extraGewuenscht || nachExtra) return;
+  tourWartet = true; knopfTour.disabled = knopfExtra.disabled = true; zurRuhe();   // startet in der Bildschleife, sobald die Innenansicht erreicht ist
+};
+// Teile anklicken (nur Innenansicht)
+const KARTEN_UEBER = ['', 'Im Herzen', '', 'In der Herzwand', 'In der Muskelzelle', 'Im Sarkomer'];
+function teilWaehlen(id) {
+  if (tour || flug || !KARTEN_UEBER[ebene] || !TEXTE.teile[id]) return;
+  teilOffen = id; const T = TEXTE.teile[id];
+  karte({ ueber: KARTEN_UEBER[ebene], titel: T.titel, text: T.text, fok: TEILE[id] || [], zoom: 0.64, weiter: false });
+}
+function teilZu() { if (teilOffen) { teilOffen = null; karteZu(); } }
+['ra', 'la', 'rv', 'lv', 'tri', 'mit', 'ls', 'ls', 'ao', 'ao', 'hv', 'hv', 'lven', 'lven'].forEach((id, i) => BAU[i].id = id);
+function teilBei(x, y) {
+  if (Math.hypot(x - SA2.x, y - SA2.y) < 0.13) return 'sa';
+  if (Math.hypot(x - AV2.x, y - AV2.y) < 0.13) return 'av';
+  const kl = ['tri', 'mit', 'pul', 'aok'];
+  for (let i = 0; i < 4; i++) if (Math.hypot(x - KLAPPEN[i].x, y - KLAPPEN[i].y) < 0.18) return kl[i];
+  let best = null, bd = 1e9;
+  for (const c of BAU) if (c.id) { const d = c.d(x, y); if (d < c.t + 0.02 && d < bd) { bd = d; best = c.id; } }
+  return best;
+}
+const strahl = new THREE.Raycaster();
+function klickImHerz(e) {                                     // Bildschirmpunkt → Ort auf der Schnittfläche
+  strahl.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1), camera);
+  const o = herz.worldToLocal(strahl.ray.origin.clone()), p = herz.worldToLocal(strahl.ray.origin.clone().add(strahl.ray.direction)).sub(o);
+  const t = (0.05 - o.z) / p.z; return teilBei(o.x + p.x * t, o.y + p.y * t);
+}
+
+// Wechsel außen ↔ innen: die Kamera taucht in das Herz ein, im dunkelsten Moment wird die Ansicht getauscht
+// Ebenen: 0 = Herz von außen, 1 = Herz von innen, 2 = Mensch, 3 = Herzwand, 4 = Muskelzelle, 5 = Sarkomer. NAV = Reihenfolge der Liste links.
+const ABSTAND = [9.2, 8.6, 9.4, 8.2, 8.6, 8.2], NAV = [2, 0, 1, 3, 4, 5];
+const SICHT = [[0.2, -0.35], [0.2, -0.35], [-0.7, -0.9], [0.2, -0.35], [0.2, -0.35], [0.2, -0.35]];   // SICHT = Kamerahöhe, Blickhöhe
+// Der Knopf führt immer eine Ebene tiefer, von ganz unten zurück zum ganzen Herzen
+const KNOPF_TEXT = ['Ins Herz hineinsehen', 'Tiefer: in die Herzwand', 'Zum Herzen fliegen', 'Tiefer: in die Muskelzelle', 'Tiefer: ins Sarkomer', 'Zurück zum ganzen Herzen'],
+  KNOPF_ZIEL = [1, 3, 0, 4, 5, 0];
+const HOCH = [2, 0, -1, 1, 3, 4];                            // Knopf "Zurück": jeweils eine Ebene höher, beim Menschen ist Schluss
+const knopfZurueck = document.getElementById('zurueck');
+const knopfInnen = document.getElementById('hinein'), blende = document.getElementById('blende'), navKnopf = document.querySelectorAll('nav button');
+const sicht = { cy: SICHT[2][0], ly: SICHT[2][1] };
+let flug = null, danach = null, blendeWert = 0, tourWartet = false;
+function ebeneSetzen(z) {
+  const vorher = ebene;
+  ebene = z; aussen.visible = z === 0 || z === 2; innen.visible = z === 1; mensch.visible = z === 2;
+  wandG.visible = z === 3; zellG.visible = z === 4; sarkoG.visible = z === 5;
+  herz.scale.setScalar(z === 2 ? KLEIN : 1); for (const b of blasen) b.visible = z !== 2;
+  if (z === 1) { drehY = 0; drehX = 0; } else if (z >= 3) { drehY = -0.5; drehX = 0.32; } else if (vorher === 1 || vorher >= 3) { drehY = -0.15; drehX = 0.05; }
+  sicht.cy = SICHT[z][0]; sicht.ly = SICHT[z][1];
+  rand.intensity = z === 1 ? 0 : 2.2;                    // innen kein türkises Kantenlicht: es sähe aus wie der Strom
+  navKnopf.forEach((b, i) => b.classList.toggle('aktiv', NAV[i] === z));
+  knopfInnen.textContent = KNOPF_TEXT[z]; knopfZurueck.disabled = HOCH[z] < 0;
+  for (const m of MARKEN) for (const e of [m.el, m.linie, m.kreis]) e.classList.toggle('aus', m.ebene !== z);
+  if (!ablauf) zeige(ruheText());
+  teilZu();
+}
+function wechsel(z) {
+  if (flug || z === ebene) return;
+  if ((ebene === 2 && z !== 0) || (z === 2 && ebene !== 0)) { danach = z; z = 0; }      // zwischen Mensch und allen tieferen Ansichten liegt die Außenansicht
+  const art = ebene === 2 ? 'rein' : z === 2 ? 'raus' : 'tauch';
+  flug = { t: 0, von: kameraAbstand, ziel: z, getauscht: false, art };
+  if (art === 'raus') { ebeneSetzen(2); blendeWert = 0.5; }
+}
+knopfInnen.onclick = () => wechsel(KNOPF_ZIEL[ebene]);
+knopfZurueck.onclick = () => { if (HOCH[ebene] >= 0) wechsel(HOCH[ebene]); };
+navKnopf.forEach((b, i) => b.onclick = () => wechsel(NAV[i]));
+let gedrueckt = null;
+welt.addEventListener('pointerdown', e => { zieht = { x: e.clientX, y: e.clientY }; gedrueckt = { x: e.clientX, y: e.clientY }; try { welt.setPointerCapture(e.pointerId); } catch (f) {} welt.classList.add('zieht'); });
+welt.addEventListener('pointerup', e => {                    // Klick ohne Ziehen: Teil auswählen oder Karte schließen
+  if (!gedrueckt || Math.hypot(e.clientX - gedrueckt.x, e.clientY - gedrueckt.y) > 6 || tour) return;
+  if (ebene === 2) return wechsel(0);                        // beim Menschen: antippen = zum Herzen fliegen
+  if (ebene !== 1) return teilZu();                          // tiefere Ebenen: Auswahl läuft über die Beschriftungen
+  const id = klickImHerz(e); if (id) teilWaehlen(id); else teilZu();
+});
+welt.addEventListener('pointermove', e => {
+  if (!zieht) return;
+  drehY += (e.clientX - zieht.x) * 0.008; if (ebene === 1) drehY = Math.max(-0.9, Math.min(0.9, drehY));   // Schnittbild nicht von hinten zeigen
+  drehX = Math.max(-0.7, Math.min(0.7, drehX + (e.clientY - zieht.y) * 0.006));
+  zieht = { x: e.clientX, y: e.clientY };
+});
+// Handy: mit zwei Fingern zoomen. Solange zwei Finger aufliegen, wird weder gedreht noch ein Teil ausgewählt.
+const finger = new Map(); let kneif = 0;
+const fingerWeite = () => { const [a, b] = [...finger.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+welt.addEventListener('pointerdown', e => { finger.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (finger.size === 2) { kneif = fingerWeite(); zieht = null; gedrueckt = null; } });
+welt.addEventListener('pointermove', e => {
+  if (!finger.has(e.pointerId)) return;
+  finger.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (finger.size === 2 && !flug) { const w = fingerWeite(); if (w > 10) { kameraAbstand = Math.max(4.5, Math.min(13, kameraAbstand * kneif / w)); kneif = w; } }
+});
+for (const art of ['pointerup', 'pointercancel']) welt.addEventListener(art, e => finger.delete(e.pointerId));
+const los = () => { zieht = null; welt.classList.remove('zieht'); };
+welt.addEventListener('pointerup', los); welt.addEventListener('pointercancel', los);
+welt.addEventListener('wheel', e => { e.preventDefault(); kameraAbstand = Math.max(4.5, Math.min(13, kameraAbstand + e.deltaY * 0.005)); }, { passive: false });
+
+// Handy/Tablet: Mitte (ZENTRUM) und halbe Höhe (HALB) jeder Ansicht, damit sie genau in den freien Bereich zwischen Menü und Tafel passt
+const ZENTRUM = [0.7, 0.22, -1.05, 0.5, 0.5, 0.5], HALB = [1.95, 1.85, 2.65, 1.2, 1.0, 1.25];
+let versatz = 0, hochFaktor = 1;
+const navEl = document.querySelector('nav'), kopfEl = document.querySelector('header'), untenEl = document.querySelector('.unten');
+function groesse() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h;
+  if (w > 1000) { camera.clearViewOffset(); versatz = 0; hochFaktor = 1; }
+  camera.updateProjectionMatrix();
+  const r = kv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio, 2);
+  kv.width = Math.round(r.width * dpr); kv.height = Math.round(r.height * dpr);
+}
+addEventListener('resize', groesse); groesse();
+// Handy: Kurven ein- und ausklappen, danach das Bild neu in den freien Bereich setzen
+const knopfKlapp = document.getElementById('klapp');
+knopfKlapp.onclick = () => {
+  const zu = document.body.classList.toggle('ohne-kurven');
+  knopfKlapp.textContent = zu ? 'Kurven zeigen ▴' : 'Kurven ausblenden ▾'; knopfKlapp.setAttribute('aria-expanded', !zu);
+  groesse(); gezeichnetBis = sim;
+};
+
+// Beschriftungen: Punkt am Herzen, Linie nach außen, Schrift neben dem Herzen (dx/dy = Versatz in Pixeln)
+const fuellEl = document.getElementById('fuellung'), vv = new THREE.Vector3();
+const O = (x, y) => new THREE.Vector3(x, y, 0.14);
+const MARKEN = [
+  { ebene: 2, ort: new THREE.Vector3(0.7, 0.3, 0.5), dx: 190, dy: -70, t: 'Das Herz', u: 'hier antippen', knoten: true, klick: () => wechsel(0) },
+  { ebene: 0, ort: SA, dx: -170, dy: -45, t: 'Sinusknoten', u: 'winziger Taktgeber in der Wand des Vorhofs', knoten: true },
+  { ebene: 0, ort: AV, dx: 215, dy: 95, t: 'AV-Knoten', u: 'winzige Schaltstelle, bremst den Strom kurz', knoten: true },
+  { ebene: 0, ort: new THREE.Vector3(-1.0, 1.1, 0.3), dx: -150, dy: 45, t: 'Rechter Vorhof', u: 'sammelt das Blut' },
+  { ebene: 0, ort: new THREE.Vector3(0.9, 1.3, -0.2), dx: 170, dy: -35, t: 'Linker Vorhof', u: 'sammelt das Blut' },
+  { ebene: 0, ort: new THREE.Vector3(-0.5, 0.1, 0.7), dx: -190, dy: 70, t: 'Rechte Kammer', u: 'pumpt zur Lunge' },
+  { ebene: 0, ort: new THREE.Vector3(0.8, -0.3, 0.45), dx: 170, dy: 60, t: 'Linke Kammer', u: 'pumpt in den Körper' },
+  { ebene: 1, teil: 'sa', ort: SA2, dx: -150, dy: -20, t: 'Sinusknoten', u: 'winziger Taktgeber', knoten: true },
+  { ebene: 1, teil: 'av', ort: AV2, dx: -300, dy: 40, t: 'AV-Knoten', u: 'bremst den Strom kurz', knoten: true },
+  { ebene: 1, teil: 'ra', ort: O(-1.05, 1.1), dx: -130, dy: 40, t: 'Rechter Vorhof', u: 'sammelt verbrauchtes Blut' },
+  { ebene: 1, teil: 'rv', ort: O(-0.55, -0.1), dx: -230, dy: 60, t: 'Rechte Kammer', u: 'pumpt zur Lunge' },
+  { ebene: 1, teil: 'la', ort: O(1.05, 1.3), dx: 150, dy: -110, t: 'Linker Vorhof', u: 'sammelt frisches Blut' },
+  { ebene: 1, teil: 'lv', ort: O(0.6, -0.3), dx: 230, dy: 60, t: 'Linke Kammer', u: 'pumpt in den Körper' },
+  { ebene: 1, teil: 'mit', ort: O(0.69, 0.7), dx: 250, dy: 10, t: 'Herzklappe', u: 'lässt Blut nur in eine Richtung' },
+  { ebene: 1, teil: 'hv', ort: O(-0.95, 1.95), dx: -110, dy: -30, t: 'aus dem Körper', u: 'obere Hohlvene' },
+  { ebene: 1, teil: 'hv', ort: O(-1.42, 0.4), dx: -70, dy: 50, t: 'aus dem Körper', u: 'untere Hohlvene' },
+  { ebene: 1, teil: 'ls', ort: O(-0.28, 2.0), dx: -50, dy: -60, t: 'zur Lunge', u: 'Lungenschlagader' },
+  { ebene: 1, teil: 'ao', ort: O(0.26, 2.0), dx: 70, dy: -60, t: 'in den Körper', u: 'Aorta' },
+  { ebene: 1, teil: 'lven', ort: O(1.78, 1.2), dx: 70, dy: 10, t: 'aus der Lunge', u: 'Lungenvenen' },
+  // tiefere Ebenen: Orte im Herz-Koordinatensystem (die Gruppen sitzen bei y = MITTE_Y)
+  { ebene: 3, teil: 'endo', ort: new THREE.Vector3(1.8, MITTE_Y + 0.6, -0.42), dx: 110, dy: -70, t: 'Innenhaut', u: 'glatt, zum Blut hin' },
+  { ebene: 3, teil: 'purk', ort: new THREE.Vector3(1.5, MITTE_Y - 0.35, -0.4), dx: 130, dy: 60, t: 'Leitungsfasern', u: 'verteilen den Strom' },
+  { ebene: 3, teil: 'myo', ort: new THREE.Vector3(0.3, MITTE_Y + 0.3, -0.1), dx: 60, dy: -190, t: 'Muskelschicht', u: 'Fasern in gekreuzten Lagen' },
+  { ebene: 3, teil: 'kranz', ort: new THREE.Vector3(-1.47, MITTE_Y + 0.5, 0.6), dx: -120, dy: -80, t: 'Herzkranzgefäß', u: 'versorgt den Muskel selbst' },
+  { ebene: 3, teil: 'epi', ort: new THREE.Vector3(-1.6, MITTE_Y - 0.6, 0.47), dx: -110, dy: 50, t: 'Außenhaut', u: 'überzieht das Herz' },
+  { ebene: 4, teil: 'kern', ort: new THREE.Vector3(0, MITTE_Y, 0.1), dx: 40, dy: -120, t: 'Zellkern', u: 'der Bauplan' },
+  { ebene: 4, teil: 'mito', ort: new THREE.Vector3(0.75, MITTE_Y + 0.4, 0.2), dx: 170, dy: -170, t: 'Mitochondrien', u: 'Kraftwerke der Zelle' },
+  { ebene: 4, teil: 'fibr', ort: new THREE.Vector3(-0.6, MITTE_Y - 0.3, 0.3), dx: -90, dy: 110, t: 'Muskelfäden', u: 'quer gestreift' },
+  { ebene: 4, teil: 'glanz', ort: new THREE.Vector3(1.32, MITTE_Y - 0.3, 0.35), dx: 120, dy: 200, t: 'Verbindung zur Nachbarzelle', u: 'hier springt der Strom über' },
+  { ebene: 4, teil: 'membran', ort: new THREE.Vector3(-0.95, MITTE_Y + 0.5, 0.15), dx: -150, dy: -230, t: 'Zellhülle', u: 'leitet den Strom' },
+  { ebene: 5, teil: 'myosin', ort: new THREE.Vector3(0.25, MITTE_Y + 0.58, 0), dx: 50, dy: -170, t: 'Dicke Fäden', u: 'Myosin, mit Köpfchen' },
+  { ebene: 5, teil: 'aktin', ort: new THREE.Vector3(-1.25, MITTE_Y - 0.4, 0.5), dx: -110, dy: 150, t: 'Dünne Fäden', u: 'Aktin, hängen an der Endscheibe' },
+  { ebene: 5, teil: 'zscheibe', ort: new THREE.Vector3(1.62, MITTE_Y + 0.85, 0), dx: 120, dy: -90, t: 'Endscheibe', u: 'Grenze zum nächsten Sarkomer' },
+  { ebene: 5, teil: 'kalzium', ort: new THREE.Vector3(0.5, MITTE_Y - 0.75, 0.5), dx: 150, dy: 40, t: 'Kalzium', u: 'das Startsignal' }
+];
+{
+  const svg = document.getElementById('linien'), ns = 'http://www.w3.org/2000/svg', feld = document.getElementById('marken');
+  for (const m of MARKEN) {
+    const kl = m.knoten ? 'knoten' : '';
+    m.linie = svg.appendChild(document.createElementNS(ns, 'line')); m.kreis = svg.appendChild(document.createElementNS(ns, 'circle'));
+    m.linie.setAttribute('class', kl); m.kreis.setAttribute('class', kl); m.kreis.setAttribute('r', m.knoten ? 6 : 2.5);
+    m.el = feld.appendChild(document.createElement('div'));
+    m.el.className = 'marke ' + kl + (m.dx < 0 ? ' links' : '');
+    if (m.ebene >= 3) for (const e of [m.el, m.linie, m.kreis]) e.classList.add('zeig');   // am Handy der einzige Weg zu den Erklärkarten dieser Ebenen
+    m.el.innerHTML = '<b>' + m.t + '</b><span>' + m.u + '</span>';
+    if (m.teil) { m.el.classList.add('klick'); m.el.onclick = () => teilWaehlen(m.teil); }
+    if (m.klick) { m.el.classList.add('klick'); m.el.onclick = m.klick; }
+  }
+}
+ebeneSetzen(2);                                             // Einstieg: der Mensch
+function markenSetzen() {
+  const k0 = Math.min(1, innerWidth / 1200);
+  for (const m of MARKEN) {
+    if (m.ebene !== ebene) continue;
+    vv.copy(m.ort); herz.localToWorld(vv); vv.project(camera);
+    const x = (vv.x * 0.5 + 0.5) * innerWidth, y = (-vv.y * 0.5 + 0.5) * innerHeight;
+    // am linken Bildrand (Handy) nach rechts beschriften und am rechten nach links, sonst wird die Schrift abgeschnitten
+    const k = m.ebene >= 3 ? Math.max(k0, 0.55) : k0;        // tiefere Ebenen: am Handy größerer Abstand, sonst liegen die Schriften übereinander
+    const links = x > 190 && (m.dx < 0 || x + m.dx * k + 170 > innerWidth);
+    const lx = x + (links ? -Math.abs(m.dx) : Math.abs(m.dx)) * k, ly = y + m.dy * k;
+    m.el.classList.toggle('links', links);
+    m.kreis.setAttribute('cx', x); m.kreis.setAttribute('cy', y);
+    m.linie.setAttribute('x1', x); m.linie.setAttribute('y1', y); m.linie.setAttribute('x2', lx); m.linie.setAttribute('y2', ly);
+    m.el.style.left = lx + 'px'; m.el.style.top = ly + 'px';
+  }
+}
+
+// ---------- Bildschleife ----------
+let zuletzt = performance.now(), uhr = 0;
+function bild(jetzt) {
+  const echt = Math.min(0.05, (jetzt - zuletzt) / 1000); zuletzt = jetzt; uhr += echt;
+  if (tourWartet && !flug) {
+    if (ebene !== 1) wechsel(1);
+    else if (Math.abs(puls - 60) < 2) { tourWartet = false; t0Tour = sim <= naechsterSA - 0.5 ? naechsterSA : naechsterSA + TAKT; tourStart(HERZ_SCHRITTE); }   // beim nächsten passenden Herzschlag einsteigen
+  }
+  if (tour) tempo = tour.haelt ? 0 : tour.schritte[tour.i].tempo();          // geführter Ablauf: eigenes Tempo, hält an den Haltepunkten
+  else tempo += (Math.min(lupe ? 0.25 : 1, teilOffen ? 0.35 : 1) - tempo) * Math.min(1, echt * 4);
+  const dt = echt * tempo;
+  for (let i = 0; i < 4; i++) schritt(dt / 4);
+  if (tour && !tour.haelt && tour.schritte[tour.i].bis()) {
+    tour.haelt = true; kWeiter.disabled = false; kWeiter.textContent = tour.i === tour.schritte.length - 1 ? 'Fertig' : 'Weiter';
+  }
+  // Hervorhebung und Kamerafahrt zur erklärten Stelle (nur Innenansicht)
+  const fo = fokus && ebene === 1; let zx = 0, zy = 0, zz = 1, zx0 = 0, zy0 = 0;
+  if (fo) { for (const k of fokus.kreise) { zx += k[0]; zy += k[1]; } zx0 = zx / fokus.kreise.length; zy0 = zy / fokus.kreise.length; zx = zx / fokus.kreise.length * 0.75; zy = (zy / fokus.kreise.length - 0.1) * 0.75; zz = fokus.zoom;
+    if (innerWidth > 1000) zx += 0.45;                        // Platz für die Karte am PC rechts; am Handy regelt das die Einpassung unten
+  }
+  const kf = Math.min(1, echt * 3); kam.x += (zx - kam.x) * kf; kam.y += (zy - kam.y) * kf; kam.z += (zz - kam.z) * kf;
+  UF.uDimm.value += ((fo ? 1 : 0) - UF.uDimm.value) * Math.min(1, echt * 5);
+
+  // Strom: Zeit seit Beginn der Erregung
+  const tv = sim - vorhofStart, tk = sim - letzteKammer;
+  UVor.uT.value = tv < 1.2 ? tv : -10; UKam.uT.value = tk < 1.2 ? tk : -10;
+
+  // Mechanik: Vorhöfe ziehen sich kurz zusammen, die Kammergröße folgt der Füllung
+  const vk = (tv > 0.05 && tv < 0.22) ? Math.sin(Math.PI * (tv - 0.05) / 0.17) : 0;
+  vorhofR.scale.setScalar(1 - 0.10 * vk); vorhofL.scale.setScalar(1 - 0.10 * vk);
+  const s = 0.80 + 0.20 * F; kammern.scale.set(s, 0.93 + 0.07 * F, s);
+  const druck = pulsWert(sim + 0.1); aorta.mat.emissiveIntensity = 0.08 + 0.5 * druck;
+
+  // wandernder Impuls
+  let hell = 0;
+  if (tv >= 0 && tv < D_VORHOF) { impuls.position.lerpVectors(SA, AV, tv / D_VORHOF); hell = 1; }
+  else if (tv >= D_VORHOF && tv < AV_PAUSE) { impuls.position.copy(AV); hell = 0.6; }
+  if (tk >= 0 && tk < 0.07 && UKam.uMode.value === 0) { impuls.position.lerpVectors(AV, SPITZE, tk / 0.07); hell = 1; }
+  if (tk >= 0 && tk < D_EXTRA && UKam.uMode.value === 1) { impuls.position.copy(EKTOP); hell = 1 - tk / D_EXTRA; }
+  impuls.material.opacity = hell * 0.7; impulsLicht.position.copy(impuls.position); impulsLicht.intensity = hell * 2.5;
+  pSA.material.opacity = 0.3 + 0.7 * gauss(tv, 0.03); pAV.material.opacity = 0.25 + 0.7 * gauss(tv - 0.12, 0.04);
+  pSA2.material.opacity = pSA.material.opacity; pAV2.material.opacity = pAV.material.opacity;
+
+  // Innenansicht: Hohlräume ziehen sich zusammen (Kammern nach Füllung, Vorhöfe kurz vor dem Kammerschlag)
+  const qK = Math.max(-0.06, Math.min(0.4, 0.5 * (1.12 - F)));
+  UQ.uS.value[0] = UQ.uS.value[1] = qK; UQ.uS.value[2] = UQ.uS.value[3] = 0.2 * vk;
+  if (ebene === 1) blutBewegen(dt, uhr);
+  if (ebene >= 3) {                                            // tiefere Ebenen: Zug und Kalzium aus demselben Herzschlag ableiten
+    const staerke = Math.min(1.25, Math.max(0.35, letzteKraft));   // Extraschlag schwach, Schlag nach der Pause kräftig
+    const zug = tk >= 0 ? smooth(0.03, 0.03 + SYST * 0.4, tk) * (1 - smooth(SYST * 0.93, SYST * 1.5, tk)) * staerke : 0;
+    const ca = tk >= 0 ? smooth(0, 0.05, tk) * (1 - smooth(SYST * 0.67, SYST * 1.4, tk)) : 0;
+    tiefBewegen(zug, ca, tk);
+  }
+
+  if (flug) {
+    flug.t += echt; let k;
+    if (flug.art === 'tauch') {                               // außen ↔ innen: durch die Herzwand tauchen
+      k = Math.min(1, flug.t / 1.6);
+      if (k < 0.5) kameraAbstand = flug.von + (2.4 - flug.von) * smooth(0, 0.5, k);
+      else {
+        if (!flug.getauscht) { ebeneSetzen(flug.ziel); flug.getauscht = true; }
+        kameraAbstand = 2.4 + (ABSTAND[flug.ziel] - 2.4) * smooth(0.5, 1, k);
+      }
+      blendeWert = Math.max(0, 1 - Math.abs(k - 0.5) * 5);
+    } else {                                                  // Mensch ↔ Herz: echter Zoom auf das kleine Herz, am Ende wird auf das große umgeschaltet
+      k = Math.min(1, flug.t / 2.4);
+      const e = smooth(0, 1, flug.art === 'rein' ? k : 1 - k), nahCy = -0.45 + 0.65 * KLEIN, nahLy = -0.45 + 0.10 * KLEIN;
+      menschE = e;
+      kameraAbstand = ABSTAND[2] * Math.pow(ABSTAND[0] * KLEIN / ABSTAND[2], e);
+      sicht.cy = SICHT[2][0] + (nahCy - SICHT[2][0]) * e; sicht.ly = SICHT[2][1] + (nahLy - SICHT[2][1]) * e;
+      if (flug.art === 'rein' && k > 0.85) blendeWert = Math.max(blendeWert, (k - 0.85) / 0.15 * 0.5);
+      if (k >= 1 && flug.art === 'rein') { ebeneSetzen(0); kameraAbstand = ABSTAND[0]; }
+    }
+    if (k >= 1) { flug = null; if (danach !== null) { const d = danach; danach = null; wechsel(d); } }
+  }
+  if (!flug || flug.art !== 'tauch') blendeWert = Math.max(0, blendeWert - echt * 1.5);
+  blende.style.opacity = blendeWert;
+  mensch.rotation.copy(herz.rotation); herzSchein.material.opacity = 0.3 + 0.5 * pulsWert(sim + 0.1);
+  // Beim Zoom zum Herzen löst sich erst die Haut auf, dann das Skelett, zuletzt die Lunge
+  const me = flug && flug.art !== 'tauch' ? menschE : 0;
+  hautMat.uniforms.uStark.value = 0.7 * (1 - smooth(0.08, 0.45, me)); knochenMat.uniforms.uStark.value = 0.55 * (1 - smooth(0.4, 0.8, me));
+  lungeMat.uniforms.uStark.value = 0.3 * (1 - smooth(0.7, 1, me));
+
+  zellenBewegen(dt, sim);
+  staub.rotation.y = uhr * 0.01; for (const b of blasen) b.position.y += Math.sin(uhr * 0.3 + b.userData.p) * echt * 0.06;
+
+  herz.rotation.y = drehY + (zieht ? 0 : Math.sin(uhr * 0.25) * (ebene === 1 ? 0.05 : 0.12)); herz.rotation.x = drehX;
+  const ab = kameraAbstand * Math.max(1, 0.7 / camera.aspect, hochFaktor) * kam.z;      // Hochformat (Handy): weiter weg, damit das Herz ganz passt
+  camera.position.set(kam.x, sicht.cy + kam.y, ab); camera.lookAt(kam.x, sicht.ly + kam.y, 0);   // Herz sitzt über der Kurventafel
+  if (innerWidth <= 1000) {
+    // Handy/Tablet: freien Bereich messen (unter dem Menü, über Text und Tafel) und die Ansicht genau dort einpassen
+    const h = innerHeight, frei0 = (innerWidth <= 760 ? navEl : kopfEl).getBoundingClientRect().bottom + 4, frei1 = untenEl.getBoundingClientRect().top - 4;
+    if (fo) { vv.set(zx0, zy0, 0.1); herz.localToWorld(vv); }
+    else vv.set(0, herz.position.y + (ebene === 2 ? ZENTRUM[2] + (0.7 * KLEIN - ZENTRUM[2]) * me : ZENTRUM[ebene]), 0);
+    camera.updateMatrixWorld(); vv.project(camera);
+    versatz += ((-vv.y * 0.5 + 0.5) * h - (frei0 + frei1) / 2) * Math.min(1, echt * 8);
+    camera.setViewOffset(innerWidth, h, 0, versatz, innerWidth, h);
+    const soll = fo ? 1 : HALB[ebene] * 1.08 * h / Math.max(120, frei1 - frei0) / Math.tan(Math.PI / 9) / ABSTAND[ebene];
+    hochFaktor += (Math.max(1, soll) - hochFaktor) * Math.min(1, echt * 4);
+  }
+  renderer.render(scene, camera);
+
+  markenSetzen();
+  fuellEl.style.height = Math.min(100, F / 1.38 * 100) + '%';
+  kurven();
+  requestAnimationFrame(bild);
+}
+requestAnimationFrame(bild);
+// Netlify blendet im kostenlosen Tarif unten rechts ein Schild ein (eigenes Skript am Seitenende). Dann am Handy die Tafel darüber setzen.
+addEventListener('load', () => { if (document.querySelector('script[src*="/.netlify/scripts/hud"]')) document.body.classList.add('mit-schild'); });
+</script>
+</body>
+</html>
