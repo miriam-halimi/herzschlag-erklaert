@@ -22,14 +22,18 @@ medizinisches Hilfsmittel.
 Interactive 3D explainer of the human heartbeat (German UI), running in the browser:
 six zoom levels from the whole body down to the sarcomere, ECG and pulse curves, slow
 motion, an extrasystole walkthrough and an exercise slider. Plain HTML + three.js,
-no build tools. Built by a non-programmer together with Claude Code. Simplified for
+3D shapes generated with Blender scripts. Built by a non-programmer together with Claude Code. Simplified for
 learning, not medically reviewed.
 
 ## Aufbau
 
-- `quelle/herz.html` – die Seite (bearbeitet wird nur diese Datei)
+- `quelle/herz.html`: die Seite (Ablauf, Texte, Licht, Material)
+- `quelle/modelle/*.py`: die 3D-Formen, je Ebene ein Blender-Skript; das Ergebnis liegt als `.b64` daneben.
+  Neu bauen: `blender -b --factory-startup --python-exit-code 1 --python <name>.py` (Blender 5.3)
 - `quelle/three.min.js` – three.js r159 (MIT-Lizenz, © three.js authors)
-- `python baue.py` – bettet three.js ein und schreibt `herz.html` und `web/index.html`
-- `pruefung/` – Playwright-Prüfskripte (Abläufe, Handy, Klappen, Belastung)
+- `python baue.py` – bettet three.js und die sechs Modelle ein und schreibt `herz.html` und `web/index.html`
+- `pruefung/` – Playwright-Prüfskripte (Abläufe, Handy, Klappen, Belastung), laufen in Chrome mit Grafikkarte;
+  `bilder.js <html> <ordner> <pc|handy> [Ebenen]` macht je Ebene ein Bild und misst die Bildrate
+- `probe-muskelzelle/`: Vorstufe des Umbaus (hell und dunkel zum Vergleich), nicht mehr benötigt
 
 Gebaut mit [Claude Code](https://claude.com/claude-code).

@@ -2,13 +2,13 @@
 const { chromium, devices } = require("playwright");
 const [datei, aus] = process.argv.slice(2);
 (async () => {
-  const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+  const browser = await chromium.launch({ channel: "chrome", args: ["--use-angle=d3d11", "--ignore-gpu-blocklist"] });
   const ctx = await browser.newContext({ ...devices["Pixel 7"] });
   const page = await ctx.newPage();
   const fehler = [];
   page.on("console", m => { if (m.type() === "error") fehler.push(m.text()); });
   page.on("pageerror", e => fehler.push("pageerror: " + e.message));
-  await page.goto("file:///" + datei.replace(/\\/g, "/"));
+  await page.goto("file:///" + datei.replace(/\\/g, "/")); await page.waitForFunction(() => window.bildrate, null, { timeout: 60000 });   // Modelle ausgepackt, erstes Bild da
   await page.waitForTimeout(2500);
   const vorher = await page.evaluate(() => kameraAbstand);
   // zwei Finger auseinanderziehen (als echte Pointer-Ereignisse auf der Zeichenfläche)

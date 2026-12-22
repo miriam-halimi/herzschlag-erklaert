@@ -4,14 +4,14 @@
 const { chromium } = require("playwright");
 const [datei, aus] = process.argv.slice(2);
 (async () => {
-  const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+  const browser = await chromium.launch({ channel: "chrome", args: ["--use-angle=d3d11", "--ignore-gpu-blocklist"] });
   const fehler = [], log = [];
   const NAMEN = { 3: "Herzwand", 4: "Muskelzelle", 5: "Sarkomer" };
   const lauf = async (kuerzel, viewport, handy) => {
     const page = await browser.newPage({ viewport, hasTouch: handy });
     page.on("console", m => { if (m.type() === "error") fehler.push(kuerzel + ": " + m.text()); });
     page.on("pageerror", e => fehler.push(kuerzel + " pageerror: " + e.message));
-    await page.goto("file:///" + datei.replace(/\\/g, "/"));
+    await page.goto("file:///" + datei.replace(/\\/g, "/")); await page.waitForFunction(() => window.bildrate, null, { timeout: 60000 });   // Modelle ausgepackt, erstes Bild da
     await page.waitForTimeout(2000);
     if (handy) await page.screenshot({ path: `${aus}/${kuerzel}-2-mensch.png` });
     const ruhig = z => page.waitForFunction(z => !flug && ebene === z, z, { polling: "raf", timeout: 180000 });

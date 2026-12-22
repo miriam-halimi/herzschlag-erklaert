@@ -4,12 +4,12 @@
 const { chromium } = require("playwright");
 const [datei, aus] = process.argv.slice(2);
 (async () => {
-  const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+  const browser = await chromium.launch({ channel: "chrome", args: ["--use-angle=d3d11", "--ignore-gpu-blocklist"] });
   const page = await browser.newPage({ viewport: { width: 412, height: 745 }, hasTouch: true });
   const fehler = [], log = [];
   page.on("console", m => { if (m.type() === "error") fehler.push(m.text()); });
   page.on("pageerror", e => fehler.push("pageerror: " + e.message));
-  await page.goto("file:///" + datei.replace(/\\/g, "/"));
+  await page.goto("file:///" + datei.replace(/\\/g, "/")); await page.waitForFunction(() => window.bildrate, null, { timeout: 60000 });   // Modelle ausgepackt, erstes Bild da
   await page.waitForTimeout(2500);
   const ruhig = z => page.waitForFunction(z => !flug && ebene === z, z, { polling: "raf", timeout: 180000 });
   const bild = async name => { await page.waitForTimeout(1500); await page.screenshot({ path: `${aus}/m-${name}.png` }); };

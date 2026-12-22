@@ -14,24 +14,22 @@
 <meta name="description" content="Interaktives 3D-Erklärstück: wie ein Herzschlag entsteht und was bei einem Extraschlag passiert.">
 <title>Herzschlag – Reise ins Innere des Herzens</title>
 <style>
-  :root { --text:#e8f4f6; --dim:#8fb0b8; --akzent:#8fefff; --rot:#ff8f7a; }
+  :root { --text:#e8f4f6; --dim:#bcd8de; --akzent:#8fefff; --rot:#ff8f7a; }
   * { box-sizing:border-box; }
   html,body { margin:0; height:100%; overflow:hidden; background:#04121a; color:var(--text);
     font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif; font-weight:300; }
   body { background:radial-gradient(ellipse at 55% 40%, #12414f 0%, #0a2a36 35%, #051820 70%, #020b10 100%); }
   canvas#welt { position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
   canvas#welt.zieht { cursor:grabbing; }
-  .vignette { position:fixed; inset:0; pointer-events:none;
-    background:radial-gradient(ellipse at center, transparent 55%, rgba(0,6,10,.65) 100%); }
 
-  header { position:fixed; left:32px; top:26px; pointer-events:none; }
+  header { position:fixed; left:32px; top:26px; pointer-events:none; text-shadow:0 0 14px rgba(0,8,12,.8), 0 0 4px rgba(0,8,12,.8); }
   header .ueber { font-size:11px; letter-spacing:.32em; text-transform:uppercase; color:var(--rot); }
   header h1 { margin:6px 0 4px; font-size:34px; font-weight:300; letter-spacing:.01em; }
   header .unter { font-size:13px; color:var(--dim); }
 
-  nav { position:fixed; left:32px; top:50%; transform:translateY(-50%); font-size:11px; letter-spacing:.22em; text-transform:uppercase; }
+  nav { position:fixed; left:32px; top:50%; transform:translateY(-50%); font-size:11px; letter-spacing:.22em; text-transform:uppercase; text-shadow:0 0 10px #000, 0 0 4px #000; }
   nav div, nav button { display:flex; align-items:center; gap:12px; margin:14px 0; color:#5d7e87; }
-  nav button { font:inherit; letter-spacing:inherit; text-transform:inherit; padding:4px 6px 4px 0; border:0; border-radius:4px; background:none; color:#9fc3cb; }
+  nav button { font:inherit; letter-spacing:inherit; text-transform:inherit; padding:4px 6px 4px 0; border:0; border-radius:4px; background:none; color:#c4dde3; }
   nav button:hover { background:none; color:var(--text); }
   nav div::before, nav button::before { content:""; width:18px; height:1px; background:currentColor; transition:width .3s; }
   nav .aktiv { color:var(--text); }
@@ -41,17 +39,18 @@
   button#hinein { border-color:rgba(143,239,255,.7); background:rgba(143,239,255,.2); }
   nav small { letter-spacing:.08em; text-transform:none; font-size:10px; opacity:.7; }
 
+  nav::before { content:""; position:absolute; z-index:-1; left:-32px; top:-70px; bottom:-70px; width:330px; pointer-events:none; background:linear-gradient(90deg, rgba(2,14,20,.88), rgba(2,14,20,.62) 55%, transparent); -webkit-mask:linear-gradient(transparent, #000 25%, #000 75%, transparent); mask:linear-gradient(transparent, #000 25%, #000 75%, transparent); }
   #linien { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; }
   #linien line { stroke:rgba(232,244,246,.35); stroke-width:1; }
   #linien circle { fill:rgba(232,244,246,.7); }
   #linien .knoten { stroke:#8fefff; }
   #linien circle.knoten { fill:rgba(143,239,255,.25); stroke-width:1.5; }
   .marke { position:fixed; pointer-events:none; font-size:12px; white-space:nowrap; transform:translate(8px,-50%);
-    text-shadow:0 0 8px #000, 0 0 3px #000; }
+    text-shadow:0 0 10px rgba(0,8,12,.95), 0 0 5px rgba(0,8,12,.95), 0 0 2px #000; }
   .marke.links { transform:translate(calc(-100% - 8px),-50%); text-align:right; }
   .marke b { font-weight:400; color:var(--text); display:block; letter-spacing:.04em; }
   .marke.knoten b { color:var(--akzent); font-size:13px; }
-  .marke span { color:var(--dim); font-size:11px; }
+  .marke span { color:#dcecef; font-size:11px; }
 
   .unten { position:fixed; left:0; right:0; margin:0 auto; bottom:22px; width:min(900px, calc(100% - 32px)); }
   #karte { position:fixed; right:28px; top:50%; transform:translateY(-58%); width:330px; padding:18px 18px 14px; border-radius:14px;
@@ -61,10 +60,11 @@
   #karte p { margin:0 0 14px; font-size:14px; line-height:1.5; color:#d5e7ea; }
   #karte .k-knoepfe { display:flex; gap:8px; } #karte button { flex:1; }
   body.karte-offen #text, body.karte-offen .marke, body.karte-offen #linien { display:none; }
+  .marke, nav, #text { text-shadow:0 0 3px #021016, 0 0 6px #021016, 0 0 12px rgba(2,16,22,.9), 0 0 18px rgba(2,16,22,.7) !important; }   /* lesbar auch über hellem Gewebe */
   .marke.klick { pointer-events:auto; cursor:pointer; }
   .marke.klick:hover b { text-decoration:underline; }
   @media (max-width:1000px) { #karte { position:static; transform:none; width:auto; margin:0 0 10px; } }
-  #text { min-height:44px; margin:0 6px 12px; text-align:center; font-size:16px; line-height:1.4;
+  #text { width:fit-content; max-width:100%; padding:7px 16px; border-radius:12px; background:rgba(3,18,25,.66); backdrop-filter:blur(8px); margin:0 auto 10px; text-align:center; font-size:16px; line-height:1.4;
     text-shadow:0 0 12px #000, 0 0 4px #000; transition:opacity .35s; }
   .tafel { display:flex; gap:14px; align-items:stretch; padding:12px 14px; border-radius:14px;
     background:rgba(6,26,34,.62); border:1px solid rgba(143,239,255,.16); backdrop-filter:blur(8px); }
@@ -90,7 +90,7 @@
   .last { grid-column:1 / -1; display:flex; align-items:center; gap:10px; font-size:11px; letter-spacing:.08em; color:var(--dim); }
   .last input { flex:1; min-width:70px; accent-color:#ff8f7a; }
   .last output { min-width:186px; text-align:right; white-space:nowrap; font-size:12px; letter-spacing:.02em; color:var(--text); }
-  .hinweis { position:fixed; right:16px; top:14px; font-size:10px; color:#5d7e87; text-align:right; max-width:240px; line-height:1.4; }
+  .hinweis { position:fixed; right:16px; top:14px; font-size:10px; color:#bcd8de; text-align:right; max-width:240px; line-height:1.4; text-shadow:0 0 8px #000, 0 0 3px #000; }
 
   @media (max-width:760px) {
     header { left:16px; top:14px; } header h1 { font-size:24px; }
@@ -109,7 +109,7 @@
     body.mit-schild .unten { bottom:62px; }   /* Platz für das Netlify-Schild unten rechts, sonst verdeckt es Knöpfe */
     .kurven { height:58px; } .kurven .n { font-size:9px; } .kurven .n2 { top:31px; }
     .fuell { width:46px; font-size:9px; gap:3px; }
-    #text { font-size:13px; min-height:0; margin:0 4px 8px; line-height:1.35; }
+    #text { font-size:13px; padding:5px 10px; margin:0 auto 6px; line-height:1.35; } nav::before { display:none; }
     #karte { padding:12px 14px 10px; } #karte h2 { font-size:17px; margin:4px 0 6px; } #karte p { font-size:13px; margin-bottom:10px; }
     body.karte-offen .kurven, body.karte-offen .fuell, body.karte-offen #klapp { display:none; }
     /* Handy: Kurven einklappbar, dann bleiben unten nur die vier Knöpfe */
@@ -120,7 +120,6 @@
 </head>
 <body>
 <canvas id="welt"></canvas>
-<div class="vignette"></div>
 
 <header>
   <div class="ueber">Reise ins Innere des Herzens</div>
@@ -150,7 +149,7 @@
     <p></p>
     <div class="k-knoepfe"><button id="k-weiter">Weiter</button><button id="k-zu">Schließen</button></div>
   </aside>
-  <div id="text" aria-live="polite"></div>
+  <div id="text" aria-live="polite">Das Modell wird geladen …</div>
   <div class="tafel">
     <button id="klapp" aria-expanded="true">Kurven ausblenden ▾</button>
     <div class="kurven">
@@ -171,23 +170,33 @@
 </div>
 
 <script src="three.min.js"></script>
-<script>
+MODELL_DATEN
+<script id="haupt" type="text/plain">
 "use strict";
 // ---------- Grundgerüst ----------
-const welt = document.getElementById('welt');
-const renderer = new THREE.WebGLRenderer({ canvas: welt, antialias: true, alpha: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.0;
+const welt = document.getElementById('welt'), HANDY = matchMedia('(max-width:760px), (pointer:coarse)').matches;
+const renderer = new THREE.WebGLRenderer({ canvas: welt, antialias: false, powerPreference: 'high-performance' });
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x06202a, 0.055);
-const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
-let kameraAbstand = 9.4;
+scene.fog = new THREE.FogExp2(0x0a2b38, 0.045);
+const camera = new THREE.PerspectiveCamera(40, 1, 0.3, 60);
+let kameraAbstand = 8.2;
 
-scene.add(new THREE.HemisphereLight(0x9fdcec, 0x1a0806, 0.75));
-const haupt = new THREE.DirectionalLight(0xfff0e0, 2.4); haupt.position.set(-3, 5, 6); scene.add(haupt);
-const rand = new THREE.DirectionalLight(0x58d8f0, 2.2); rand.position.set(4, 1.5, -6); scene.add(rand);
-const fuellLicht = new THREE.DirectionalLight(0xff7a5c, 0.7); fuellLicht.position.set(3, -3, 3); scene.add(fuellLicht);
+// Farbwelt "Tiefsee" (Miriams Wahl 22.12.2026). Zum Nachjustieren von Licht und Hintergrund nur hier drehen.
+const W = { oben: 0x1c5a6b, mitte: 0x0b303e, unten: 0x05202b, rand: 0x4fdcff, randS: 3.0, env: 0.36, belicht: 1.02 };
+scene.add(new THREE.HemisphereLight(0x9fdcec, 0x1a0c18, 0.46));
+const haupt = new THREE.DirectionalLight(0xffe6cf, 2.7); haupt.position.set(-3.2, 5.5, 7.5); scene.add(haupt);
+haupt.castShadow = true; haupt.shadow.mapSize.setScalar(HANDY ? 1024 : 2048); haupt.shadow.bias = -0.0006; haupt.shadow.normalBias = 0.02; haupt.shadow.radius = 5;
+Object.assign(haupt.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 20 });
+const rand = new THREE.DirectionalLight(W.rand, W.randS); rand.position.set(5, 2.5, -6); scene.add(rand);
+{ // Umgebung für weiche Spiegelungen: ein kleines "Fotostudio" mit Leuchtflächen
+  const s = new THREE.Scene(), g = new THREE.SphereGeometry(20, 32, 16), c = [], p = g.attributes.position, o = new THREE.Color(W.oben), m = new THREE.Color(W.mitte), u = new THREE.Color(W.unten), f = new THREE.Color();
+  for (let i = 0; i < p.count; i++) { const y = p.getY(i) / 20; if (y > 0) f.lerpColors(m, o, y); else f.lerpColors(m, u, -y); c.push(f.r, f.g, f.b); }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); s.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
+  const flaeche = (x, y, z, b, h, st, farbe) => { const q = new THREE.Mesh(new THREE.PlaneGeometry(b, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(farbe).multiplyScalar(st), side: THREE.DoubleSide })); q.position.set(x, y, z); q.lookAt(0, 0, 0); s.add(q); };
+  flaeche(-7, 9, 8, 9, 5, 5, 0xfff4e6); flaeche(10, 3, -7, 4, 10, 4, W.rand); flaeche(2, -9, 6, 10, 3, 0.8, 0xffb8a8);
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(s, 0.03).texture;
+}
 
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const gauss = (x, s) => Math.exp(-x * x / (2 * s * s));
@@ -231,36 +240,110 @@ function lastSetzen(dt) {
 const UVor = { uT: { value: -10 }, uMode: { value: 0 }, uW: { value: 0.014 } };
 const UKam = { uT: { value: -10 }, uMode: { value: 0 }, uW: { value: 0.014 } };
 
-// Baut die leuchtende Stromwelle in das Standard-Material ein:
-// jeder Punkt der Oberfläche kennt seinen Zeitpunkt (aAct), an dem der Strom ihn erreicht.
-function mitStromwelle(mat, U, glas) {     // glas = durchsichtige Hülle: die Welle macht sie an der Stelle sichtbarer
+// ---------- Gewebe-Material: feines Korn, eingebackene Schattentiefe, heller Saum wie bei durchscheinendem Gewebe ----------
+const U = { uSaum: { value: new THREE.Color(0x5fdcff) }, uSaumS: { value: 0.40 }, uGlut: { value: 0.10 }, uTief: { value: new THREE.Color(0x35102c) }, uCa: { value: 0 }, uSarko: { value: MODELL.zelle.kopf.sarko } };
+// o: korn, fein = Stärke/Maß des Reliefs; streifen = Muskelstreifen; takt = Stromwelle folgt Vorhof (UVor) oder Kammer (UKam), jeder Punkt kennt über aAct seinen Zeitpunkt;
+// zelle = Zeitpunkt aus der Lage in der Muskelzelle; ca = leuchtet mit Kalzium; weg = Teil kann sich auflösen (uWeg 0 bis 1); innen = Schnittbild
+function gewebe(o, extra) {
+  const mat = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: o.rau ?? 0.5, clearcoat: o.lack ?? 0.35, clearcoatRoughness: 0.4, side: o.seiten ?? THREE.FrontSide, ...extra });
+  const takt = o.takt ?? UKam; mat.userData.weg = { value: 0 };
   mat.onBeforeCompile = sh => {
-    sh.uniforms.uT = U.uT; sh.uniforms.uMode = U.uMode; sh.uniforms.uW = U.uW;
-    sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute float aAct; attribute float aAct2; uniform float uMode; varying float vAct;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvAct = mix(aAct, aAct2, uMode);');
-    sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform float uT; uniform float uW; varying float vAct;')
+    Object.assign(sh.uniforms, U, { uT: takt.uT, uMode: takt.uMode, uW: takt.uW, uWeg: mat.userData.weg });
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aAo; varying float vAo; varying vec3 vP; varying float vAct; uniform float uMode;' + (o.takt && !o.zelle ? '\nattribute float aAct; attribute float aAct2;' : ''))
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        vAo = aAo; vP = position; float ix = position.x;
+        #ifdef USE_INSTANCING
+          vP += instanceMatrix[3].xyz * 3.0; ix = instanceMatrix[3].x;
+        #endif
+        ${o.zelle ? 'float lu = (ix + 3.4) / 6.8; vAct = mix(lu * 0.09, (1.0 - lu) * 0.12, uMode);' : o.takt ? 'vAct = mix(aAct, aAct2, uMode);' : 'vAct = 0.0;'}`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+        varying float vAo; varying vec3 vP; varying float vAct; uniform float uT, uW, uWeg, uSaumS, uGlut, uCa, uSarko;${o.innen ? ' varying float vWand;' : ''} uniform vec3 uSaum, uTief; uniform mat3 normalMatrix;
+        #define nm normalMatrix
+        float hs(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+        float ns(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+          return mix(mix(mix(hs(i), hs(i + vec3(1,0,0)), f.x), mix(hs(i + vec3(0,1,0)), hs(i + vec3(1,1,0)), f.x), f.y),
+                     mix(mix(hs(i + vec3(0,0,1)), hs(i + vec3(1,0,1)), f.x), mix(hs(i + vec3(0,1,1)), hs(i + vec3(1,1,1)), f.x), f.y), f.z); }
+        float relief(vec3 p) { return ${o.streifen ? 'ns(p * vec3(9.0, 52.0, 52.0)) * 0.7 + ns(p * vec3(70.0, 30.0, 30.0)) * 0.3' : `ns(p * ${(o.fein ?? 26).toFixed(1)}) * 0.65 + ns(p * ${((o.fein ?? 26) * 2.3).toFixed(1)}) * 0.35`}; }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        ${o.weg ? 'if (hs(vec3(floor(gl_FragCoord.xy), 1.0)) < uWeg) discard;' : ''}
+        float ao = pow(clamp(vAo, 0.0, 1.0), 0.55), rel = relief(vP);
+        ${o.streifen ? `{ float ph = abs(fract(vP.x / uSarko) - 0.5) * 2.0;                       // 1 = Endscheibe, 0 = Mitte
+          vec3 dunkel = vec3(0.56, 0.085, 0.075), hell = vec3(0.90, 0.44, 0.34);
+          vec3 st = mix(dunkel, hell, smoothstep(0.50, 0.66, ph)); st = mix(st, vec3(0.74, 0.22, 0.17), (1.0 - smoothstep(0.0, 0.16, ph)) * 0.8);
+          st = mix(st, vec3(0.30, 0.03, 0.06), smoothstep(0.88, 0.95, ph)); diffuseColor.rgb = mix(st, diffuseColor.rgb, 0.12); }` : ''}
+        diffuseColor.rgb *= 0.80 + 0.40 * rel;
+        diffuseColor.rgb = mix(diffuseColor.rgb * mix(uTief * 1.6, vec3(1.0), 0.25), diffuseColor.rgb, smoothstep(0.0, 0.75, ao));   // Tiefen werden farbig statt schwarz`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        { float e = ${o.streifen ? '0.006' : (0.12 / (o.fein ?? 26)).toFixed(5)}; vec3 gr = vec3(relief(vP + vec3(e, 0, 0)), relief(vP + vec3(0, e, 0)), relief(vP + vec3(0, 0, e))) - rel;
+          gr = nm * gr / length(nm[0]) / e * ${(o.korn ?? 0.012).toFixed(4)}; gr -= normal * dot(gr, normal); normal = normalize(normal - gr); }`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        float dA = uT - vAct;
-        float welle = exp(-dA*dA/(2.0*uW*uW)) + 0.5*step(0.0,dA)*exp(-max(dA,0.0)/0.04);
-        welle = clamp(welle, 0.0, 1.0);
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.03,0.22,0.5), welle*0.9);   // Muskel wird blau statt nur heller
-        totalEmissiveRadiance += vec3(0.02,0.38,1.0) * welle * welle * 0.8;` + (glas ? '\ndiffuseColor.a = min(1.0, diffuseColor.a + welle * 0.6);' : ''));
+        { float fr = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 2.6);
+          totalEmissiveRadiance += (uSaum * uSaumS * fr * (0.35 + diffuseColor.rgb) + diffuseColor.rgb * uGlut) * ao;
+          ${o.takt ? `float dA = uT - vAct, welle = clamp(exp(-dA * dA / (2.0 * uW * uW)) + 0.5 * step(0.0, dA) * exp(-max(dA, 0.0) / 0.04), 0.0, 1.0) * ${o.innen ? 'vWand' : '1.0'};
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.04, 0.30, 0.66), welle * 0.88); totalEmissiveRadiance += vec3(0.02, 0.42, 1.0) * welle * welle * 0.85;` : ''}
+          ${o.ca ? 'totalEmissiveRadiance += vec3(1.0, 0.62, 0.14) * uCa * 0.45;' : ''} }`)
+      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= ao; reflectedLight.indirectSpecular *= ao; reflectedLight.directSpecular *= smoothstep(0.0, 0.5, ao);');
   };
-  mat.customProgramCacheKey = () => glas ? 'welle-glas' : 'welle';
-  return mat;
+  const key = JSON.stringify({ ...o, takt: !!o.takt }); mat.customProgramCacheKey = () => key; return mat;
 }
-const muskel = farbe => new THREE.MeshPhysicalMaterial({
-  color: farbe, roughness: 0.42, metalness: 0.0, clearcoat: 0.7, clearcoatRoughness: 0.35,
-  sheen: 0.35, sheenColor: new THREE.Color(0xff6a50), sheenRoughness: 0.6, emissive: 0x2a0503, emissiveIntensity: 0.6 });
+// ---------- Modelle aus Blender (quelle/modelle/*.py) ----------
+const LIN = Float32Array.from({ length: 256 }, (_, i) => { const v = i / 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+function geo(modell, name) {
+  const { kopf, b, ab } = MODELL[modell], m = kopf.netze[name], g = new THREE.BufferGeometry(), c8 = new Uint8Array(b, ab + m.c, m.n * 4), c = new Float32Array(m.n * 3), ao = new Float32Array(m.n);
+  for (let i = 0; i < m.n; i++) { c[i * 3] = LIN[c8[i * 4]]; c[i * 3 + 1] = LIN[c8[i * 4 + 1]]; c[i * 3 + 2] = LIN[c8[i * 4 + 2]]; ao[i] = c8[i * 4 + 3] / 255; }
+  g.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(new Int16Array(b, ab + m.p, m.n * 3), v => v / 32767 * 8), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(b, ab + m.nn, m.n * 3), 3, true));
+  g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.setAttribute('aAo', new THREE.BufferAttribute(ao, 1));
+  g.setIndex(new THREE.BufferAttribute(m.k ? new Uint16Array(b, ab + m.t, m.i) : new Uint32Array(b, ab + m.t, m.i), 1)); return g;
+}
+// Zeitpunkte der Stromwelle je Oberflächenpunkt: fn(x, y, z) liefert [normaler Schlag, Extraschlag] in Sekunden
+function mitZeit(g, fn) {
+  const p = g.attributes.position, a = new Float32Array(p.count), b = new Float32Array(p.count);
+  for (let i = 0; i < p.count; i++) [a[i], b[i]] = fn(p.getX(i), p.getY(i), p.getZ(i));
+  g.setAttribute('aAct', new THREE.BufferAttribute(a, 1)); g.setAttribute('aAct2', new THREE.BufferAttribute(b, 1)); return g;
+}
+// Einfache Körper ohne Blender-Modell brauchen dieselben Merkmale (Farbe weiß, keine Schattentiefe)
+function schlicht(g) { const n = g.attributes.position.count; g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3)); g.setAttribute('aAo', new THREE.BufferAttribute(new Float32Array(n).fill(1), 1)); return g; }
+const kugel = d => { const g = new THREE.IcosahedronGeometry(1, d); g.setAttribute('normal', g.attributes.position.clone()); return schlicht(g); };
+const teil = (g, mat, wohin) => { const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; wohin.add(m); return m; };
+const vielfach = (g, mat, n, wohin, schatten = true) => { const m = new THREE.InstancedMesh(g, mat, n); m.frustumCulled = false; m.castShadow = schatten; m.receiveShadow = true; wohin.add(m); return m; };
+// Rotes Blutkörperchen: in der Mitte eingedellte Scheibe
+const scheibchen = () => { const pr = []; for (let i = 0; i <= 18; i++) { const a = -Math.PI / 2 + i / 18 * Math.PI, r = Math.cos(a); pr.push(new THREE.Vector2(Math.max(0.0001, r), Math.sin(a) * (0.10 + 0.42 * r * r))); } return schlicht(new THREE.LatheGeometry(pr, 24)); };
+const mBlut = gewebe({ korn: 0.03, fein: 7, rau: 0.36, lack: 0.6, seiten: THREE.DoubleSide });
 
-// Kammern: eine Kugel, zur Herzform verzogen
+// ---------- Hintergrund und Tiefenunschärfe ----------
+const himmel = new THREE.Mesh(new THREE.SphereGeometry(40, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, c: { value: new THREE.Color() } },
+  vertexShader: 'varying vec3 p; void main(){ p = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: 'varying vec3 p; uniform vec3 a, b, c; void main(){ float t = p.y * 2.6 - p.x * 0.7; gl_FragColor = vec4(t > 0.0 ? mix(b, a, smoothstep(0.0, 1.0, t)) : mix(b, c, smoothstep(0.0, 1.0, -t)), 1.0); }' }));
+himmel.renderOrder = -1; himmel.frustumCulled = false; scene.add(himmel);
+const ziel = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(4, 4) });
+ziel.depthTexture.type = THREE.UnsignedIntType;
+const linse = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, defines: { TAPS: HANDY ? 26 : 48 },
+  uniforms: { bild: { value: ziel.texture }, tiefe: { value: ziel.depthTexture }, px: { value: new THREE.Vector2() }, scharf: { value: 10 }, tiefeS: { value: 1.6 }, maxR: { value: 14 }, vign: { value: 0.3 } },
+  vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+  fragmentShader: `varying vec2 v; uniform sampler2D bild, tiefe; uniform vec2 px; uniform float scharf, tiefeS, maxR, vign;
+    float z(vec2 u) { float d = texture2D(tiefe, u).x * 2.0 - 1.0; return 2.0 * 0.3 * 60.0 / (60.3 - d * 59.7); }
+    float kreis(float t) { float a = max(0.0, abs(t - scharf) - tiefeS); return clamp(a / t * 4.2, 0.0, 1.0) * maxR; }
+    void main() {
+      float zm = z(v), cm = kreis(zm), ges = 1.0; vec3 s = min(texture2D(bild, v).rgb, vec3(6.0));
+      float dreh = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) * 0.5;
+      for (int i = 1; i < TAPS; i++) { float fi = float(i), r = sqrt(fi / float(TAPS)) * maxR, w = fi * 2.39996 + dreh; vec2 u = v + vec2(cos(w), sin(w)) * r * px;
+        float zs = z(u), cs = kreis(zs); if (zs > zm) cs = min(cs, cm * 2.0); float m = smoothstep(r - 1.2, r + 1.2, cs);
+        s += mix(s / ges, min(texture2D(bild, u).rgb, vec3(6.0)), m); ges += 1.0; }
+      gl_FragColor = vec4(s / ges, 1.0); vec2 q = v - 0.5; gl_FragColor.rgb *= 1.0 - vign * smoothstep(0.25, 0.95, length(q) * 1.25);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }` });
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const flach = new THREE.Scene(), fk = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), voll = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), linse); voll.frustumCulled = false; flach.add(voll);
+
+himmel.material.uniforms.a.value.set(W.oben); himmel.material.uniforms.b.value.set(W.mitte); himmel.material.uniforms.c.value.set(W.unten);
+renderer.toneMappingExposure = W.belicht; linse.uniforms.vign.value = 0.55;
+const LINSE_STAERKE = [0.7, 0.6, 0, 0.9, 1, 1], LINSE_TIEFE = [1.9, 1.5, 9, 1.1, 1.1, 1.3];   // je Ebene; beim Menschen aus, sonst verschwimmt die gläserne Haut
+
+// Kammern
 let kammern;
 {
-  const g = new THREE.SphereGeometry(1, 128, 96); g.rotateY(-Math.PI / 2);
-  const p = g.attributes.position, n = p.count;
-  const act = new Float32Array(n), act2 = new Float32Array(n);
+  const g = geo('herz', 'kammern'), v = new THREE.Vector3();
   // Leitungsbahn (His-Bündel) als Punktfolge: der Strom läuft schnell die Bahn entlang, dann in die Wand
   const bahn = []; let laenge = 0;
   for (let i = 0; i <= 20; i++) {
@@ -268,69 +351,26 @@ let kammern;
     if (i) laenge += a.distanceTo(bahn[i - 1].p);
     bahn.push({ p: a, s: laenge });
   }
-  let max1 = 0, max2 = 0; const v = new THREE.Vector3();
-  for (let i = 0; i < n; i++) {
-    let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-    const t = (y + 1) / 2, w = 0.34 + 0.66 * smooth(0, 0.8, t);
-    x *= w * 1.05; z *= w * 0.9;
-    if (y > 0.55) y = 0.55 + (y - 0.55) * 0.5;
-    y *= 1.3;
-    const achse = (1 - t) * (1 - t) * 0.42;
-    const furche = Math.exp(-Math.pow((x + achse - (-0.22 + 0.62 * (1 - t))) / 0.08, 2)) * smooth(0.03, 0.3, t);
-    z *= 1 - 0.09 * furche; x *= 1 - 0.03 * furche;
-    const r = Math.hypot(x, z) || 1, b = rauschen(x * 2.2, y * 2.2, z * 2.2) * 0.022;
-    x += x / r * b + achse; z += z / r * b;
-    p.setXYZ(i, x, y, z); v.set(x, y, z);
-    let m = 1e9; for (const q of bahn) m = Math.min(m, q.s * 0.35 + v.distanceTo(q.p));
-    act[i] = m; max1 = Math.max(max1, m);
-    act2[i] = v.distanceTo(EKTOP); max2 = Math.max(max2, act2[i]);
-  }
-  for (let i = 0; i < n; i++) { act[i] = act[i] / max1 * D_KAMMER; act2[i] = act2[i] / max2 * D_EXTRA; }
-  g.setAttribute('aAct', new THREE.BufferAttribute(act, 1));
-  g.setAttribute('aAct2', new THREE.BufferAttribute(act2, 1));
-  g.computeBoundingBox(); const oben = g.boundingBox.max.y;
-  g.translate(0, -oben, 0); g.computeVertexNormals();   // Drehpunkt an der Herzbasis: die Spitze zieht nach oben
-  kammern = new THREE.Mesh(g, mitStromwelle(muskel(0xb5352c), UKam));
-  kammern.position.y = oben; aussen.add(kammern);
+  let max1 = 0, max2 = 0;
+  mitZeit(g, (x, y, z) => { v.set(x, y, z); let m = 1e9; for (const q of bahn) m = Math.min(m, q.s * 0.35 + v.distanceTo(q.p)); const e = v.distanceTo(EKTOP); max1 = Math.max(max1, m); max2 = Math.max(max2, e); return [m, e]; });
+  g.attributes.aAct.array.forEach((w, i, a) => a[i] = w / max1 * D_KAMMER); g.attributes.aAct2.array.forEach((w, i, a) => a[i] = w / max2 * D_EXTRA);
+  const oben = 1.0; g.translate(0, -oben, 0);              // Drehpunkt an der Herzbasis: die Spitze zieht nach oben
+  kammern = teil(g, gewebe({ takt: UKam, korn: 0.018, fein: 20, rau: 0.38, lack: 0.6 }), aussen); kammern.position.y = oben;
 }
-
 // Vorhöfe
-function vorhof(mitte, mass, beule) {
-  const g = new THREE.SphereGeometry(1, 72, 56); g.rotateY(-Math.PI / 2);
-  const p = g.attributes.position, n = p.count, act = new Float32Array(n), v = new THREE.Vector3();
-  for (let i = 0; i < n; i++) {
-    v.fromBufferAttribute(p, i);
-    const naehe = Math.exp(-v.distanceToSquared(beule) / 0.35);       // Herzohr: kleine Ausbuchtung
-    const k = 1 + 0.28 * naehe + rauschen(v.x * 3, v.y * 3, v.z * 3) * 0.05;
-    v.multiplyScalar(k).multiply(mass);
-    p.setXYZ(i, v.x, v.y, v.z);
-    act[i] = Math.min(1, v.add(mitte).distanceTo(SA) / 1.75) * D_VORHOF;
-  }
-  g.setAttribute('aAct', new THREE.BufferAttribute(act, 1));
-  g.setAttribute('aAct2', new THREE.BufferAttribute(act, 1));
-  g.computeVertexNormals();
-  const m = new THREE.Mesh(g, mitStromwelle(muskel(0xa83a33), UVor));
-  m.position.copy(mitte); aussen.add(m); return m;
+function vorhof(name, mitte) {
+  const v = new THREE.Vector3(), g = mitZeit(geo('herz', name), (x, y, z) => { const a = Math.min(1, v.set(x, y, z).add(mitte).distanceTo(SA) / 1.75) * D_VORHOF; return [a, a]; });
+  const m = teil(g, gewebe({ takt: UVor, korn: 0.018, fein: 22, rau: 0.4, lack: 0.55 }), aussen); m.position.copy(mitte); return m;
 }
-const vorhofR = vorhof(new THREE.Vector3(-0.58, 1.2, 0.08), new THREE.Vector3(0.56, 0.5, 0.52), new THREE.Vector3(0.5, 0.2, 0.84).normalize());
-const vorhofL = vorhof(new THREE.Vector3(0.42, 1.22, -0.32), new THREE.Vector3(0.56, 0.48, 0.5), new THREE.Vector3(0.6, 0.1, 0.8).normalize());
-
-// Gefäße
-function rohr(punkte, radius, farbe, durchsichtig) {
-  const kurve = new THREE.CatmullRomCurve3(punkte.map(a => new THREE.Vector3(...a)));
-  const mat = new THREE.MeshPhysicalMaterial({ color: farbe, roughness: 0.35, clearcoat: 0.8, clearcoatRoughness: 0.3,
-    emissive: farbe, emissiveIntensity: 0.08, side: THREE.DoubleSide,
-    transparent: !!durchsichtig, opacity: durchsichtig ? 0.42 : 1, depthWrite: !durchsichtig });
-  const m = new THREE.Mesh(new THREE.TubeGeometry(kurve, 64, radius, 24, false), mat);
-  aussen.add(m); return { kurve, mesh: m, mat };
+const vorhofR = vorhof('vorhofR', new THREE.Vector3(-0.58, 1.2, 0.08)), vorhofL = vorhof('vorhofL', new THREE.Vector3(0.42, 1.22, -0.32));
+// Gefäße. kurve = Weg der Blutkörperchen, muss zu den Punkten in quelle/modelle/herz.py passen
+function ader(name, glut, punkte) {
+  const mat = gewebe({ korn: 0.016, fein: 20, rau: 0.4, lack: 0.5 }, { emissive: glut, emissiveIntensity: 0 });
+  return { mat, mesh: teil(geo('herz', name), mat, aussen), kurve: punkte && new THREE.CatmullRomCurve3(punkte.map(a => new THREE.Vector3(...a))) };
 }
-const aorta = rohr([[0.05, 0.9, 0.12], [0.0, 1.75, 0.1], [0.3, 2.3, -0.05], [0.8, 2.25, -0.35], [1.0, 1.7, -0.55], [1.0, 1.0, -0.6]], 0.21, 0xd8574a, true);
-rohr([[0.22, 2.2, 0.0], [0.2, 2.85, 0.02]], 0.075, 0xd8574a);
-rohr([[0.48, 2.3, -0.15], [0.52, 2.9, -0.15]], 0.075, 0xd8574a);
-rohr([[0.72, 2.25, -0.3], [0.85, 2.8, -0.32]], 0.075, 0xd8574a);
-const lungenader = rohr([[-0.2, 0.9, 0.42], [0.0, 1.45, 0.42], [0.45, 1.8, 0.22], [1.05, 1.85, -0.05]], 0.185, 0x6878d8, true);   // Lungenschlagader, durchsichtig wie die Aorta
-lungenader.mat.opacity = 0.58; lungenader.mat.emissiveIntensity = 0.25;
-rohr([[-0.66, 2.75, 0.02], [-0.64, 2.0, 0.04], [-0.6, 1.35, 0.06]], 0.17, 0x4a5aa0);                      // obere Hohlvene
+const aorta = ader('aorta', 0xd8574a, [[0.05, 0.9, 0.12], [0.0, 1.75, 0.1], [0.3, 2.3, -0.05], [0.8, 2.25, -0.35], [1.0, 1.7, -0.55], [1.0, 1.0, -0.6]]);
+const lungenader = ader('lungenader', 0x4a5ad8, [[-0.2, 0.9, 0.42], [0.0, 1.45, 0.42], [0.45, 1.8, 0.22], [1.05, 1.85, -0.05]]);
+ader('hohlvenen', 0); ader('lungenvenen', 0);
 
 // Knoten als leuchtende Punkte + wandernder Impuls
 function punkt(ort, groesse, gruppe) {
@@ -391,64 +431,34 @@ function quetsch(p) {
   }
 }
 {
-  const X0 = -1.75, Y0 = -1.6, H = 0.0125, NX = 301, NY = 329, n = NX * NY;
-  const pos = new Float32Array(n * 3), col = new Float32Array(n * 3), act = new Float32Array(n), act2 = new Float32Array(n),
-    teil = new Float32Array(n), wand = new Float32Array(n), aus = new Float32Array(n), f = new THREE.Color(), fw = new THREE.Color();
+  // Form und Farbe kommen aus Blender, Zeitpunkte und Zugehörigkeit (Vorhof, Kammer, Gefäß) aus denselben Formeln wie die Klickflächen
+  const g = geo('innen', 'schnitt'), p = g.attributes.position, n = p.count, teilA = new Float32Array(n), wand = new Float32Array(n);
   const bahn = []; let bl = 0;
   for (let i = 0; i < BAHN2.length - 1; i++) for (let j = 0; j < 8; j++) {
     const u = j / 8, q = [BAHN2[i][0] + (BAHN2[i + 1][0] - BAHN2[i][0]) * u, BAHN2[i][1] + (BAHN2[i + 1][1] - BAHN2[i][1]) * u];
     if (bahn.length) bl += Math.hypot(q[0] - bahn[bahn.length - 1].x, q[1] - bahn[bahn.length - 1].y);
     bahn.push({ x: q[0], y: q[1], s: bl });
   }
-  let max1 = 0, max2 = 0;
-  for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
-    const k = j * NX + i, x = X0 + i * H, y = Y0 + j * H;
-    let B = 1e9, bk = null, S = 1e9, sk = null, ws = 0; fw.setRGB(0, 0, 0);
-    for (const c of BAU) {
-      const d = c.d(x, y), s = d - c.t;
-      if (c.blut && d < B) { B = d; bk = c; }
-      if (s < S) { S = s; sk = c; }
-      const w = Math.exp(-Math.max(s, -0.5) * 40); ws += w; fw.r += c.w.r * w; fw.g += c.w.g * w; fw.b += c.w.b * w;
-    }
-    fw.multiplyScalar(1 / ws);
-    const weg = y > 2.05 || x > 1.85 || x < -1.5;                      // Gefäße enden offen am Bildrand
-    let z;
-    if (B < 0) {
-      const tief = smooth(0, -0.07, B); z = 0.12 - 0.42 * tief;
-      f.copy(fw).lerp(bk.blut === 1 ? F_BODEN_BLAU : F_BODEN_ROT, tief); wand[k] = 1 - tief;
-    } else if (S < 0) { z = 0.12 - 0.1 * smooth(-0.07, 0, S); f.copy(fw); wand[k] = 1; }
-    else { const r = smooth(0, 0.07, S); z = 0.02 - 0.26 * r; f.copy(fw).lerp(F_AUSSEN, r); wand[k] = 1; }
-    pos.set([x, y, z], k * 3); col.set([f.r, f.g, f.b], k * 3); aus[k] = weg ? 9 : S;
-    teil[k] = sk.teil;
-    if (sk.teil === 0) act[k] = act2[k] = Math.min(1, Math.hypot(x - SA2.x, y - SA2.y) / 2.6) * D_VORHOF;
-    else if (sk.teil === 1) {
-      let m = 1e9; for (const q of bahn) m = Math.min(m, q.s * 0.35 + Math.hypot(x - q.x, y - q.y));
-      act[k] = m; act2[k] = Math.hypot(x - EKTOP2[0], y - EKTOP2[1]);
-      if (S < 0.07) { max1 = Math.max(max1, m); max2 = Math.max(max2, act2[k]); }
-    }
-  }
-  for (let k = 0; k < n; k++) if (teil[k] === 1) { act[k] = Math.min(1, act[k] / max1) * D_KAMMER; act2[k] = Math.min(1, act2[k] / max2) * D_EXTRA; }
-  const idx = [];
-  for (let j = 0; j < NY - 1; j++) for (let i = 0; i < NX - 1; i++) {
-    const a = j * NX + i, b = a + 1, c = a + NX, d = c + 1;
-    if (Math.min(aus[a], aus[b], aus[c], aus[d]) > 0.07 || Math.max(aus[a], aus[b], aus[c], aus[d]) >= 9) continue;
-    idx.push(a, b, c, b, d, c);
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  g.setAttribute('aAct', new THREE.BufferAttribute(act, 1)); g.setAttribute('aAct2', new THREE.BufferAttribute(act2, 1));
-  g.setAttribute('aTeil', new THREE.BufferAttribute(teil, 1)); g.setAttribute('aWand', new THREE.BufferAttribute(wand, 1));
-  g.setIndex(idx); g.computeVertexNormals();
-  const mat = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.5, clearcoat: 0.5, clearcoatRoughness: 0.4, side: THREE.DoubleSide });
+  let max1 = 0, max2 = 0, k = 0;
+  mitZeit(g, (x, y, z) => {
+    let B = 1e9, S = 1e9, sk = null; for (const c of BAU) { const d = c.d(x, y); if (c.blut && d < B) B = d; if (d - c.t < S) { S = d - c.t; sk = c; } }
+    teilA[k] = sk.teil; wand[k++] = B < 0.03 ? 1 - smooth(0.02, 0.14, 0.12 - z) : 1;
+    if (sk.teil === 0) { const a = Math.min(1, Math.hypot(x - SA2.x, y - SA2.y) / 2.6) * D_VORHOF; return [a, a]; }
+    if (sk.teil === 2) return [9, 9];
+    let m = 1e9; for (const q of bahn) m = Math.min(m, q.s * 0.35 + Math.hypot(x - q.x, y - q.y));
+    const e = Math.hypot(x - EKTOP2[0], y - EKTOP2[1]); max1 = Math.max(max1, m); max2 = Math.max(max2, e); return [m, e];
+  });
+  for (let i = 0; i < n; i++) if (teilA[i] === 1) { g.attributes.aAct.array[i] *= D_KAMMER / max1; g.attributes.aAct2.array[i] *= D_EXTRA / max2; }
+  g.setAttribute('aTeil', new THREE.BufferAttribute(teilA, 1)); g.setAttribute('aWand', new THREE.BufferAttribute(wand, 1));
+  const mat = gewebe({ takt: UKam, innen: 1, korn: 0.018, fein: 24, rau: 0.42, lack: 0.5 }), basis = mat.onBeforeCompile;
   mat.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, UQ, UF, { uTV: UVor.uT, uTK: UKam.uT, uMode: UKam.uMode, uW: UKam.uW });
+    basis(sh); Object.assign(sh.uniforms, UQ, UF, { uTV: UVor.uT });
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
-        attribute float aAct; attribute float aAct2; attribute float aTeil; attribute float aWand;
-        uniform float uMode; uniform vec2 uA[4]; uniform vec2 uB[4]; uniform float uRc[4]; uniform float uS[4];
-        varying float vAct; varying float vTeil; varying float vWand; varying vec2 vXY;`)
+        attribute float aTeil; attribute float aWand; uniform vec2 uA[4]; uniform vec2 uB[4]; uniform float uRc[4]; uniform float uS[4];
+        varying float vTeil; varying float vWand; varying vec2 vXY;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
-        vAct = mix(aAct, aAct2, uMode); vTeil = aTeil; vWand = aWand; vXY = position.xy;
+        vTeil = aTeil; vWand = aWand; vXY = position.xy;
         for (int k = 0; k < 4; k++) {
           vec2 ab = uB[k] - uA[k]; float l = dot(ab, ab);
           float t = l > 0.0 ? clamp(dot(transformed.xy - uA[k], ab) / l, 0.0, 1.0) : 1.0;
@@ -457,19 +467,13 @@ function quetsch(p) {
           transformed.xy -= d * uS[k] * g * mix(0.35, 1.0, t);
         }`);
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform float uTV; uniform float uTK; uniform float uW; uniform vec3 uFok[4]; uniform float uDimm; varying float vAct; varying float vTeil; varying float vWand; varying vec2 vXY;')
+      .replace('#include <common>', '#include <common>\nuniform float uTV; uniform vec3 uFok[4]; uniform float uDimm; varying float vTeil; varying vec2 vXY;')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        float fk = 0.0;
-        for (int k = 0; k < 4; k++) fk = max(fk, 1.0 - smoothstep(uFok[k].z * 0.75, uFok[k].z * 1.2, distance(vXY, uFok[k].xy)));
-        diffuseColor.rgb *= mix(1.0, mix(0.3, 1.0, fk), uDimm);
-        float uT = vTeil < 0.5 ? uTV : uTK; if (vTeil > 1.5) uT = -10.0;
-        float dA = uT - vAct;
-        float welle = exp(-dA*dA/(2.0*uW*uW)) + 0.5*step(0.0,dA)*exp(-max(dA,0.0)/0.04);
-        welle = clamp(welle, 0.0, 1.0) * vWand;
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.03,0.22,0.5), welle*0.9);
-        totalEmissiveRadiance += vec3(0.02,0.38,1.0) * welle * welle * 0.8;`);
+        float fk = 0.0; for (int k = 0; k < 4; k++) fk = max(fk, 1.0 - smoothstep(uFok[k].z * 0.75, uFok[k].z * 1.2, distance(vXY, uFok[k].xy)));
+        diffuseColor.rgb *= mix(1.0, mix(0.3, 1.0, fk), uDimm);`)
+      .replace('float dA = uT - vAct', 'float dA = (vTeil < 0.5 ? uTV : vTeil > 1.5 ? -10.0 : uT) - vAct');
   };
-  innen.add(new THREE.Mesh(g, mat));
+  mat.customProgramCacheKey = () => 'innen'; teil(g, mat, innen);
 }
 const pSA2 = punkt(SA2, 0.3, innen), pAV2 = punkt(AV2, 0.26, innen);
 
@@ -479,23 +483,39 @@ const KLAPPEN = [
   { x: -0.36, y: 0.6, rx: 0.21, ry: 0.6, r: 0.13, av: false }, { x: 0.31, y: 0.65, rx: -0.2, ry: 0.55, r: 0.14, av: false }
 ];
 {
-  const mat = new THREE.MeshStandardMaterial({ color: 0xf3dccb, roughness: 0.6 });
+  const mat = gewebe({ korn: 0.010, fein: 30, rau: 0.35, lack: 0.6, seiten: THREE.DoubleSide }, { color: 0xf6dcc6 });
   for (const K of KLAPPEN) {
     const l = Math.hypot(K.rx, K.ry), fx = K.rx / l, fy = K.ry / l; K.segel = [];
     for (const sg of [1, -1]) {
-      const g = new THREE.BoxGeometry(K.r * 1.02, 0.035, 0.38); g.translate(K.r * 0.51, 0, 0);
-      const m = new THREE.Mesh(g, mat), zx = sg * fy, zy = -sg * fx;                 // geschlossen: zeigt quer zur Mitte
+      const zx = sg * fy, zy = -sg * fx, dr = Math.sign(zx * fy - zy * fx), g = new THREE.PlaneGeometry(1, 1, 18, 14), p = g.attributes.position;   // geschlossen: zeigt quer zur Mitte
+      for (let i = 0; i < p.count; i++) {                      // Segel: gewölbt, mit welligem freiem Rand
+        const u = p.getX(i) + 0.5, v = p.getY(i) * 2; p.setXYZ(i, K.r * u * (1.04 - 0.10 * v * v + 0.03 * Math.cos(v * 9)), dr * (0.050 * Math.sin(u * 3.0) + 0.010 * u * Math.sin(v * 11)), v * (0.20 - 0.05 * u)); }
+      g.computeVertexNormals(); const m = teil(schlicht(g), mat, innen);
       m.position.set(K.x - zx * K.r, K.y - zy * K.r, -0.1);
-      m.userData = { zu: Math.atan2(zy, zx), dreh: Math.sign(zx * fy - zy * fx) };
-      innen.add(m); K.segel.push(m);
+      m.userData = { zu: Math.atan2(zy, zx), dreh: dr }; K.segel.push(m);
     }
   }
+}
+
+// Sehnenfäden: spannen sich von den Rändern der Segelklappen zu den Warzenmuskeln (Spitzen aus dem Modell)
+const faeden = [], fadenMesh = vielfach(schlicht(new THREE.CylinderGeometry(0.0055, 0.0055, 1, 5)), gewebe({ korn: 0 , rau: 0.4 }, { color: 0xf8e6d0 }), 16, innen);
+KLAPPEN.slice(0, 2).forEach((K, k) => {
+  const ziele = MODELL.innen.kopf.pap.slice(k * 2, k * 2 + 2).sort((a, b) => a[0] - b[0]), segel = [...K.segel].sort((a, b) => a.position.x - b.position.x);
+  segel.forEach((m, i) => { for (let j = 0; j < 4; j++) faeden.push({ m, r: K.r, ziel: ziele[i], z: -0.13 + j * 0.085 }); });
+});
+const fa = new THREE.Vector3(), fb = new THREE.Vector3(), OBEN = new THREE.Vector3(0, 1, 0);
+function faedenSetzen() {
+  faeden.forEach((f, i) => {
+    const w = f.m.rotation.z; fa.set(f.m.position.x + Math.cos(w) * f.r, f.m.position.y + Math.sin(w) * f.r, f.m.position.z + f.z); fb.set(f.ziel[0], f.ziel[1], f.ziel[2] + f.z * 0.15); quetsch(fb);
+    hilf.position.lerpVectors(fa, fb, 0.5); fb.sub(fa); hilf.scale.set(1, fb.length(), 1); hilf.quaternion.setFromUnitVectors(OBEN, fb.normalize()); hilf.updateMatrix(); fadenMesh.setMatrixAt(i, hilf.matrix);
+  });
+  fadenMesh.instanceMatrix.needsUpdate = true;
 }
 
 // Blut im Inneren: rechte Herzseite blau (verbraucht), linke rot (frisch).
 // Die Anzahl der Körperchen in der Kammer folgt direkt der Füllung F.
 const SEITEN = [
-  { farbe: new THREE.Color(0x5f7bea), venen: [[[-0.946, 2.05], [-0.9, 1.5]], [[-1.5, 0.25], [-1.15, 0.95]]], vorhof: [-0.9, 1.15, 0.33, 0.29],
+  { farbe: new THREE.Color(0x5a78e8), venen: [[[-0.946, 2.05], [-0.9, 1.5]], [[-1.5, 0.25], [-1.15, 0.95]]], vorhof: [-0.9, 1.15, 0.33, 0.29],
     klappe: [-0.74, 0.68], kam: [-0.62, 0.42, -0.22, -0.6, 0.17], raus: [[-0.45, 0.35], [-0.24, 0.95], [-0.278, 2.05]] },
   { farbe: new THREE.Color(0xe2463b), venen: [[[1.85, 1.47], [1.25, 1.27]], [[1.85, 0.93], [1.3, 1.08]]], vorhof: [0.95, 1.2, 0.33, 0.27],
     klappe: [0.69, 0.7], kam: [0.62, 0.42, 0.42, -0.85, 0.23], raus: [[0.4, 0.4], [0.2, 0.95], [0.263, 2.05]] }
@@ -516,11 +536,7 @@ function bahnOrt(c) {                       // Ort auf der Bahn, in Gefäßen le
 }
 function inVene(c) { c.zone = 'vene'; const v = SEITEN[c.s].venen[Math.random() < 0.6 ? 0 : 1]; c.x = v[0][0]; c.y = v[0][1]; aufBahn(c, v, 1.2 * FLUSS); }
 {
-  const g = new THREE.SphereGeometry(1, 14, 10), p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) * 0.34 * (0.42 + 0.58 * smooth(0, 0.85, Math.hypot(p.getX(i), p.getZ(i)))));
-  g.computeVertexNormals();
-  blutMesh = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ roughness: 0.45 }), 200);
-  blutMesh.frustumCulled = false; innen.add(blutMesh);
+  blutMesh = vielfach(scheibchen(), mBlut, 200, innen);
   for (let s = 0; s < 2; s++) for (let i = 0; i < 100; i++) {
     const S = SEITEN[s], c = { s, seit: Math.random() * 2 - 1, z: -0.24 + Math.random() * 0.24, ph: Math.random() * 6.283,
       dreh: new THREE.Vector3(Math.random() * 6, Math.random() * 6, Math.random() * 6), bahn: null, x: 0, y: 0 };
@@ -537,6 +553,7 @@ function blutBewegen(dt, uhr) {
   const pumpt = !!systole && sim >= systole.t0, avOffen = !pumpt && sim - systolenEnde > 0.04;
   avK += ((avOffen ? 1 : 0) - avK) * Math.min(1, dt * 22); slK += ((pumpt ? 1 : 0) - slK) * Math.min(1, dt * 22);
   for (const K of KLAPPEN) for (const m of K.segel) m.rotation.z = m.userData.zu + m.userData.dreh * 1.2 * (K.av ? avK : slK);
+  faedenSetzen();
 
   const soll = Math.round(F * NV);
   for (let s = 0; s < 2; s++) {
@@ -575,7 +592,7 @@ function blutBewegen(dt, uhr) {
       c.x += (c.hx + 0.03 * Math.sin(uhr * 1.3 + c.ph) - c.x) * k; c.y += (c.hy + 0.03 * Math.cos(uhr * 1.1 + c.ph * 2) - c.y) * k;
     }
     hilf.position.set(c.x, c.y, c.z); quetsch(hilf.position);
-    hilf.rotation.set(c.dreh.x + uhr * 0.7, c.dreh.y, c.dreh.z + uhr * 0.5); hilf.scale.setScalar(0.046); hilf.updateMatrix();
+    hilf.rotation.set(c.dreh.x + uhr * 0.7, c.dreh.y, c.dreh.z + uhr * 0.5); hilf.scale.setScalar(0.050); hilf.updateMatrix();
     blutMesh.setMatrixAt(i, hilf.matrix);
     blutMesh.setColorAt(i, blutFarbe.copy(SEITEN[c.s].farbe).multiplyScalar(1 - UF.uDimm.value * (1 - imFokus(c.x, c.y)) * 0.75));
   }
@@ -583,23 +600,18 @@ function blutBewegen(dt, uhr) {
 }
 
 // ---------- Blutkörperchen ----------
-const N_UMGEBUNG = 70, N_AUSWURF = 90;
+const N_UMGEBUNG = 26, N_AUSWURF = 90;
 let zellen, zellenBlau; const zelle = [];
 {
-  const g = new THREE.SphereGeometry(1, 20, 14), p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    const r = Math.hypot(p.getX(i), p.getZ(i));
-    p.setY(i, p.getY(i) * 0.34 * (0.42 + 0.58 * smooth(0, 0.85, r)));   // eingedellte Scheibe
-  }
-  g.computeVertexNormals();
-  zellen = new THREE.InstancedMesh(g,new THREE.MeshStandardMaterial({ color: 0xc2342a, roughness: 0.5, emissive: 0x3a0806 }), N_UMGEBUNG + N_AUSWURF);
-  zellen.frustumCulled = false; scene.add(zellen);
+  zellen = vielfach(scheibchen(), mBlut, N_UMGEBUNG + N_AUSWURF, scene);
   // dieselbe Menge noch einmal in Blau: verbrauchtes Blut, das gleichzeitig durch die Lungenschlagader ausgeworfen wird
-  zellenBlau = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: 0x8fa6ff, roughness: 0.5, emissive: 0x1a3aa8 }), N_AUSWURF);
-  zellenBlau.frustumCulled = false; scene.add(zellenBlau);
+  zellenBlau = vielfach(scheibchen(), mBlut, N_AUSWURF, scene);
+  const rot = new THREE.Color(0xd2362f), blau = new THREE.Color(0x5f7dec);
+  for (let i = 0; i < N_UMGEBUNG + N_AUSWURF; i++) zellen.setColorAt(i, rot);
+  for (let i = 0; i < N_AUSWURF; i++) zellenBlau.setColorAt(i, blau);
   const z = Math.random;
   for (let i = 0; i < N_UMGEBUNG + N_AUSWURF; i++) {
-    const umg = i < N_UMGEBUNG, vorn = umg && i % 6 === 0;
+    const umg = i < N_UMGEBUNG, vorn = umg && i % 9 === 0;
     zelle.push({
       umg, u: 9, start: 0,
       pos: new THREE.Vector3(vorn ? (z() < .5 ? -1 : 1) * (3.5 + z() * 3) : (z() - .5) * 16, (z() - .5) * 9, vorn ? z() * 2 : -2 - z() * 7),
@@ -647,24 +659,24 @@ function zellenBewegen(dt, sim) {
   zellen.instanceMatrix.needsUpdate = true; zellenBlau.instanceMatrix.needsUpdate = true;
 }
 
-// ---------- Umgebung: Schwebeteilchen und Blasen ----------
+// ---------- Umgebung: schwebende Teilchen, ferne Zellen, Bindegewebsfasern ----------
+const N_T = HANDY ? 30 : 56, staub = vielfach(new THREE.IcosahedronGeometry(1, 3), new THREE.MeshPhysicalMaterial({ roughness: 0.3, clearcoat: 0.6, envMapIntensity: W.env }), N_T, scene, false), blasen = [];
 {
-  const n = 520, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), f = new THREE.Color();
-  for (let i = 0; i < n; i++) {
-    pos.set([(Math.random() - .5) * 22, (Math.random() - .5) * 13, -9 + Math.random() * 13], i * 3);
-    f.setHSL(0.48 + Math.random() * 0.1, 0.7, 0.45 + Math.random() * 0.3); col.set([f.r, f.g, f.b], i * 3);
+  const TF = [0xc9dd6b, 0xf6ead0, 0xf2a07e, 0x86d9c4, 0xf4c6d2].map(f => new THREE.Color(f)), z = Math.random;
+  for (let i = 0; i < N_T; i++) {
+    const hinten = i % 5 > 0, r = 0.018 + Math.pow(z(), 3) * (hinten ? 0.12 : 0.05); let x = (z() - .5) * (hinten ? 17 : 13);
+    if (!hinten) x = Math.sign(x) * (3.4 + Math.abs(x) * 0.5);                  // vorn nur am Rand, sonst verdecken sie das Modell
+    hilf.position.set(x, (z() - .5) * 9, hinten ? -7 + z() * 4.6 : -1.5 + z() * 4); hilf.scale.setScalar(r); hilf.updateMatrix(); staub.setMatrixAt(i, hilf.matrix); staub.setColorAt(i, TF[Math.floor(z() * 5)]);
   }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  var staub = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.16, map: texBlau, vertexColors: true, transparent: true, opacity: 0.55,
-    blending: THREE.AdditiveBlending, depthWrite: false }));
-  scene.add(staub);
-  const bm = new THREE.MeshPhysicalMaterial({ color: 0x2f9fb0, roughness: 0.15, transparent: true, opacity: 0.22, emissive: 0x0b4a58, emissiveIntensity: 0.9, depthWrite: false });
-  var blasen = [];
-  for (let i = 0; i < 16; i++) {
-    const b = new THREE.Mesh(new THREE.SphereGeometry(0.25 + Math.random() * 0.75, 32, 24), bm);
-    b.position.set((Math.random() < .5 ? -1 : 1) * (2.6 + Math.random() * 6), (Math.random() - .5) * 8, -1 - Math.random() * 7);
-    b.userData.p = Math.random() * 6; scene.add(b); blasen.push(b);
+  hilf.scale.setScalar(1);
+  const fern = new THREE.MeshStandardMaterial({ color: 0x1f6f80, roughness: 0.6, envMapIntensity: W.env }), faser = new THREE.MeshStandardMaterial({ color: 0xf3e6cf, roughness: 0.55, envMapIntensity: W.env });
+  for (const [x, y, zz, r, d] of [[-4.5, 3.6, -7, 1.5, 0.25], [4.2, 4.6, -9, 1.8, -0.2], [0, 0.4, -8.5, 1.7, 0.1], [6, -2.8, -6.5, 1.3, 0.3], [-6.5, -3.6, -6, 1.3, -0.25]]) {
+    const g = new THREE.CapsuleGeometry(r, 13, 10, 40); g.rotateZ(Math.PI / 2 + d); const m = new THREE.Mesh(g, fern); m.position.set(x, y, zz); scene.add(m); blasen.push(m);
+  }
+  for (let i = 0; i < 13; i++) {
+    const zz = -2.4 - z() * 2.6, x0 = -8 + z() * 3, y0 = -3.4 + z() * 7, y1 = -3.4 + z() * 7, p = [];
+    for (let k = 0; k < 9; k++) p.push(new THREE.Vector3(x0 + k * 2, y0 + (y1 - y0) * k / 8 + 0.25 * Math.sin(k * 1.3 + i), zz + 0.2 * Math.sin(k + i * 2)));
+    const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p), 80, 0.02 + z() * 0.035, 7), faser); scene.add(m); blasen.push(m);
   }
 }
 
@@ -682,52 +694,10 @@ let herzSchein, hautMat, knochenMat, lungeMat, menschE = 0;
     vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
     fragmentShader: 'uniform vec3 uFarbe; uniform float uStark; uniform float uBasis; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.2); gl_FragColor = vec4(uFarbe * (uBasis + f) * uStark, 1.0); }'
   });
-  hautMat = glas(0.7, 0x6fdcf0, 0.03); knochenMat = glas(0.55, 0xfff1dc, 0.22); lungeMat = glas(0.3, 0x6fdcf0, 0.04);
+  hautMat = glas(0.7, 0x6fdcf0, 0.012); knochenMat = gewebe({ weg: 1, korn: 0.006, fein: 46, rau: 0.5, lack: 0.25 }); lungeMat = gewebe({ weg: 1, korn: 0.006, fein: 40, rau: 0.42, lack: 0.5 });
   const figur = new THREE.Group(); figur.position.set(-0.1, 0.45, 0); mensch.add(figur);   // Körpermitte liegt etwas rechts vom Herzen (vom Betrachter aus links)
-  const dazu = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z || 0); figur.add(m); return m; };
-  const kugel = new THREE.SphereGeometry(1, 28, 20);
-  const oval = (mat, x, y, z, sx, sy, sz) => { const m = dazu(kugel, mat, x, y, z); m.scale.set(sx, sy, sz); return m; };
-  const dreh = (pts, mat) => dazu(new THREE.LatheGeometry(new THREE.SplineCurve(pts.map(p => new THREE.Vector2(p[0], p[1]))).getPoints(60)
-    .map(p => (p.x = Math.max(p.x, 0.001), p)), 40), mat, 0, 0, 0);
-  // Gliedmaße als ein durchgehender Drehkörper von a nach b, radien = [[Anteil der Länge, Radius], ...] (keine sichtbaren Gelenkkugeln)
-  const glied = (ax, ay, bx, by, radien) => {
-    const l = Math.hypot(bx - ax, by - ay), m = dreh(radien.map(p => [p[1], (p[0] - 0.5) * l]), hautMat);
-    m.position.set((ax + bx) / 2, (ay + by) / 2, 0); m.rotation.z = -Math.atan2(bx - ax, by - ay);
-  };
-  const knochen = (ax, ay, bx, by, r, z) => {
-    const m = dazu(new THREE.CapsuleGeometry(r, Math.hypot(bx - ax, by - ay), 6, 14), knochenMat, (ax + bx) / 2, (ay + by) / 2, z);
-    m.rotation.z = -Math.atan2(bx - ax, by - ay);
-  };
-
-  // --- Haut ---
-  dreh([[0.001, -1.95], [0.36, -1.92], [0.5, -1.7], [0.5, -1.45], [0.43, -1.05], [0.47, -0.6], [0.56, -0.2],
-    [0.6, 0.02], [0.55, 0.2], [0.3, 0.3], [0.13, 0.36], [0.12, 0.5]], hautMat).scale.z = 0.55;                                    // Rumpf mit Hals
-  dreh([[0.11, 0.46], [0.17, 0.54], [0.25, 0.66], [0.285, 0.82], [0.27, 0.98], [0.16, 1.12], [0.001, 1.15]], hautMat).scale.x = 0.9;   // Kopf
-  // --- Skelett ---
-  oval(knochenMat, 0, 0.86, 0, 0.235, 0.27, 0.26); oval(knochenMat, 0, 0.62, 0.04, 0.17, 0.12, 0.19);                             // Schädel, Kiefer
-  const wirbel = new THREE.CylinderGeometry(0.05, 0.05, 0.055, 12);
-  for (let i = 0; i < 26; i++) dazu(wirbel, knochenMat, 0, 0.5 - i * 0.084, -0.16 + 0.05 * Math.sin(i / 25 * Math.PI * 2));        // Wirbelsäule
-  const breite = [0.3, 0.4, 0.46, 0.5, 0.52, 0.53, 0.52, 0.5, 0.47, 0.43];
-  for (let i = 0; i < 10; i++) {                                                                                                  // Rippen: obere 7 geschlossen, untere vorn offen
-    const g = new THREE.TorusGeometry(1, 0.04, 6, 56, i < 7 ? Math.PI * 2 : Math.PI * 1.5); if (i >= 7) g.rotateZ(Math.PI * 0.75);
-    const m = dazu(g, knochenMat, 0, 0.1 - i * 0.09, -0.02); m.rotation.x = Math.PI / 2 + 0.22; m.scale.set(breite[i], 0.2 + 0.08 * Math.min(1, i / 4), 0.45);
-  }
-  dazu(new THREE.BoxGeometry(0.08, 0.5, 0.03), knochenMat, 0, -0.18, 0.27);                                                       // Brustbein
-  const becken = dazu(new THREE.TorusGeometry(1, 0.09, 6, 40), knochenMat, 0, -1.66, 0); becken.rotation.x = Math.PI / 2 - 0.45; becken.scale.set(0.3, 0.2, 0.5);
-  for (const s of [-1, 1]) {
-    glied(s * 0.6, 0.14, s * 0.82, -1.85, [[0, 0.001], [0.04, 0.1], [0.15, 0.115], [0.45, 0.085], [0.6, 0.088], [0.95, 0.055], [1, 0.001]]);   // Arm
-    oval(hautMat, s * 0.84, -1.98, 0, 0.065, 0.15, 0.04);                                                                          // Hand
-    glied(s * 0.24, -1.72, s * 0.26, -4.02, [[0, 0.001], [0.04, 0.17], [0.2, 0.185], [0.5, 0.12], [0.66, 0.13], [0.95, 0.07], [1, 0.001]]);   // Bein
-    oval(hautMat, s * 0.26, -4.1, 0.1, 0.09, 0.055, 0.2);                                                                          // Fuß
-    oval(lungeMat, s * 0.27, -0.25, 0, 0.21, 0.42, 0.17);                                                                          // Lungenflügel
-    knochen(s * 0.05, 0.14, s * 0.56, 0.2, 0.022, 0.18);                                                                           // Schlüsselbein
-    oval(knochenMat, s * 0.27, -1.52, -0.05, 0.13, 0.17, 0.04).rotation.z = s * 0.45;                                              // Beckenschaufel
-    knochen(s * 0.6, 0.1, s * 0.72, -0.86, 0.036); knochen(s * 0.72, -0.9, s * 0.8, -1.8, 0.022, 0.03); knochen(s * 0.74, -0.9, s * 0.83, -1.8, 0.02, -0.03);   // Oberarm, Speiche, Elle
-    oval(knochenMat, s * 0.84, -1.96, 0, 0.045, 0.11, 0.025);                                                                      // Handknochen
-    knochen(s * 0.2, -1.72, s * 0.25, -2.9, 0.045); oval(knochenMat, s * 0.25, -2.93, 0.05, 0.055, 0.055, 0.055);                  // Oberschenkel, Kniescheibe
-    knochen(s * 0.25, -2.98, s * 0.25, -3.98, 0.038); knochen(s * 0.31, -3.0, s * 0.3, -3.96, 0.018);                              // Schienbein, Wadenbein
-    oval(knochenMat, s * 0.26, -4.07, 0.09, 0.06, 0.035, 0.17);                                                                    // Fußknochen
-  }
+  teil(geo('mensch', 'knochen'), knochenMat, figur); teil(geo('mensch', 'lunge'), lungeMat, figur); teil(geo('mensch', 'luftroehre'), lungeMat, figur);
+  const haut = teil(geo('mensch', 'haut'), hautMat, figur); haut.castShadow = haut.receiveShadow = false; haut.renderOrder = 3;
   herzSchein = new THREE.Sprite(new THREE.SpriteMaterial({ map: leuchtTextur('rgba(255,130,100,1)'), blending: THREE.AdditiveBlending, depthTest: false, transparent: true, opacity: 0.4 }));
   herzSchein.position.set(0, 0.06, 0); herzSchein.scale.setScalar(1.5); mensch.add(herzSchein);
 }
@@ -747,86 +717,65 @@ const schlauch = (gruppe, punkte, radius, mat) => {
 // --- Herzwand: ein Stück Wand, die Lagen stufenweise freigelegt (innen = hinten, außen = vorn) ---
 let wandMuskel, purkinjeMat;
 {
-  const X0 = -1.7, Y0 = -0.95, Y1 = 0.95, R = 0.085, LAGEN = 5, DZ = 0.175, STUFE = 0.55, faser = [];
   wandMuskel = new THREE.Group(); wandG.add(wandMuskel);
-  for (let i = 0; i < LAGEN; i++) {
-    const X1 = 1.15 - i * STUFE, w = (60 - i * 30) * Math.PI / 180, ux = Math.cos(w), uy = Math.sin(w), z = (i - 2) * DZ;
-    for (let d = -3; d <= 3; d += R * 2.06) {                // parallele Fasern, jede auf das Rechteck der Lage zugeschnitten
-      const px = (X0 + X1) / 2 - uy * d, py = ux * d; let t0 = -9, t1 = 9;
-      if (Math.abs(ux) > 1e-6) { const a = (X0 - px) / ux, b = (X1 - px) / ux; t0 = Math.max(t0, Math.min(a, b)); t1 = Math.min(t1, Math.max(a, b)); }
-      else if (px < X0 || px > X1) continue;
-      if (Math.abs(uy) > 1e-6) { const a = (Y0 - py) / uy, b = (Y1 - py) / uy; t0 = Math.max(t0, Math.min(a, b)); t1 = Math.min(t1, Math.max(a, b)); }
-      else if (py < Y0 || py > Y1) continue;
-      if (t1 - t0 < 0.12) continue;
-      faser.push({ x: px + ux * (t0 + t1) / 2, y: py + uy * (t0 + t1) / 2, z, w, l: t1 - t0, lage: i });
-    }
-  }
-  const g = liegend(1, 1, 14), n = faser.length, a1 = new Float32Array(n), a2 = new Float32Array(n), f = new THREE.Color();
-  const fasern = new THREE.InstancedMesh(g, mitStromwelle(muskel(0xc23a30), UKam), n); fasern.frustumCulled = false;
-  faser.forEach((q, k) => {
-    a1[k] = q.lage / (LAGEN - 1) * D_KAMMER;                                   // normaler Schlag: von innen nach außen
-    a2[k] = Math.min(1, Math.hypot(q.x + 1.2, q.y - 0.6) / 3) * D_EXTRA;       // Extraschlag: von einer Stelle in der Wand aus
-    hilf.position.set(q.x, q.y, q.z); hilf.rotation.set(0, 0, q.w); hilf.scale.set(q.l, R, R); hilf.updateMatrix();
-    fasern.setMatrixAt(k, hilf.matrix); fasern.setColorAt(k, f.setScalar(0.72 + 0.09 * q.lage));
-  });
-  g.setAttribute('aAct', new THREE.InstancedBufferAttribute(a1, 1)); g.setAttribute('aAct2', new THREE.InstancedBufferAttribute(a2, 1));
-  wandMuskel.add(fasern);
-  const haut = (farbe, op) => new THREE.MeshPhysicalMaterial({ color: farbe, roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.3,
-    transparent: op < 1, opacity: op, depthWrite: op >= 1 });
-  const zi = -2 * DZ - R, za = 2 * DZ + R;                                     // Innen- und Außenfläche der Muskelschicht
-  const endo = new THREE.Mesh(new THREE.BoxGeometry(3.6, 1.9, 0.05), haut(0xf0c4b4, 1)); endo.position.set(0.1, 0, zi - 0.03); wandMuskel.add(endo);
-  purkinjeMat = new THREE.MeshStandardMaterial({ color: 0xf3e2a2, roughness: 0.5, emissive: 0x1e7fff, emissiveIntensity: 0 });
-  schlauch(wandMuskel, [[1.45, 0.95, zi + 0.03], [1.55, 0.4, zi + 0.03], [1.45, -0.2, zi + 0.03], [1.58, -0.95, zi + 0.03]], 0.038, purkinjeMat);
-  schlauch(wandMuskel, [[1.55, 0.4, zi + 0.03], [1.72, 0.1, zi + 0.03], [1.75, -0.55, zi + 0.03]], 0.026, purkinjeMat);
-  schlauch(wandMuskel, [[1.45, -0.2, zi + 0.03], [1.32, -0.55, zi + 0.03], [1.36, -0.95, zi + 0.03]], 0.026, purkinjeMat);
-  const epi = new THREE.Mesh(new THREE.BoxGeometry(0.65, 1.9, 0.04), haut(0xf2dcae, 0.5)); epi.position.set(-1.375, 0, za + 0.03); wandMuskel.add(epi);
-  const gef = farbe => new THREE.MeshPhysicalMaterial({ color: farbe, roughness: 0.35, clearcoat: 0.8, emissive: farbe, emissiveIntensity: 0.12 });
-  schlauch(wandMuskel, [[-1.5, 0.95, za + 0.1], [-1.44, 0.3, za + 0.1], [-1.52, -0.4, za + 0.1], [-1.46, -0.95, za + 0.1]], 0.065, gef(0xd8574a));
-  schlauch(wandMuskel, [[-1.44, 0.3, za + 0.1], [-1.28, 0.05, za + 0.06], [-1.12, -0.1, za - 0.06]], 0.03, gef(0xd8574a));   // Ast taucht in den Muskel
-  schlauch(wandMuskel, [[-1.25, 0.95, za + 0.09], [-1.28, 0.5, za + 0.09], [-1.2, -0.95, za + 0.09]], 0.05, gef(0x5562a8));
+  // normaler Schlag: der Strom läuft von innen nach außen (z), Extraschlag: von einer Stelle in der Wand aus
+  teil(mitZeit(geo('wand', 'fasern'), (x, y, z) => [Math.max(0, Math.min(1, z / 0.7 + 0.5)) * D_KAMMER, Math.min(1, Math.hypot(x + 1.2, y - 0.6) / 3) * D_EXTRA]), gewebe({ takt: UKam, korn: 0.010, fein: 40, rau: 0.4, lack: 0.5 }), wandMuskel);
+  teil(geo('wand', 'haargefaesse'), gewebe({ korn: 0.006, fein: 40, rau: 0.35, lack: 0.6 }), wandMuskel); teil(geo('wand', 'innenhaut'), gewebe({ korn: 0.010, fein: 26, rau: 0.3, lack: 0.8 }), wandMuskel);
+  purkinjeMat = gewebe({ korn: 0.008, fein: 36, rau: 0.4 }, { emissive: 0x1e7fff, emissiveIntensity: 0 }); teil(geo('wand', 'leitung'), purkinjeMat, wandMuskel);
+  teil(geo('wand', 'fett'), gewebe({ korn: 0.008, fein: 30, rau: 0.32, lack: 0.7 }), wandMuskel);
+  const ad = gewebe({ korn: 0.010, fein: 30, rau: 0.35, lack: 0.7 }); teil(geo('wand', 'arterie'), ad, wandMuskel); teil(geo('wand', 'vene'), ad, wandMuskel);
 }
 
-// --- Muskelzelle: eine Zelle im Verband, Hülle durchsichtig, innen Muskelfäden, Kraftwerke, Zellkern ---
-let glanzL, glanzR, mitoMat;
+// --- Muskelzelle: aufgeschnittene Zelle im Verband, dazu ein Haargefäß ---
+let zellZug, zelleBewegen; const ZELL_ORT = {};              // ZELL_ORT = Stellen für die Beschriftungen, auf echten Teilen gesucht
 {
-  // Streifenmuster der Muskelfäden: ein Glied (Sarkomer) als Farbverlauf, entlang des Fadens wiederholt
-  const c = document.createElement('canvas'); c.width = 4; c.height = 64;
-  const cx = c.getContext('2d'), v = cx.createLinearGradient(0, 0, 0, 64);
-  [[0, '#6e2222'], [0.05, '#f2b09f'], [0.2, '#f2b09f'], [0.27, '#b23a30'], [0.44, '#b23a30'], [0.5, '#cf6a58'], [0.56, '#b23a30'],
-    [0.73, '#b23a30'], [0.8, '#f2b09f'], [0.95, '#f2b09f'], [1, '#6e2222']].forEach(s => v.addColorStop(s[0], s[1]));
-  cx.fillStyle = v; cx.fillRect(0, 0, 4, 64);
-  const streifen = n => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, n); t.colorSpace = THREE.SRGBColorSpace; return t; };
-  mitoMat = new THREE.MeshStandardMaterial({ color: 0xffa64d, roughness: 0.4, emissive: 0xff6a10, emissiveIntensity: 0.45 });
-  const kernMat = new THREE.MeshPhysicalMaterial({ color: 0x8f78dc, roughness: 0.35, clearcoat: 0.6, emissive: 0x2a1a70, emissiveIntensity: 0.5 });
-  const mitoGeo = new THREE.CapsuleGeometry(0.042, 0.11, 4, 10); mitoGeo.rotateZ(Math.PI / 2);
-  const kugel = new THREE.SphereGeometry(1, 28, 20);
-  // Eine Zelle: r = Radius, l = Länge. Rückgabe: Gruppe (in z etwas flacher).
-  const bauZelle = (r, l, x, y, dreh) => {
-    const G = new THREE.Group(); G.position.set(x, y, 0); G.rotation.z = dreh; G.scale.z = 0.8; zellG.add(G);
-    const hg = liegend(r, l, 48, 24, true), p = hg.attributes.position, a1 = new Float32Array(p.count), a2 = new Float32Array(p.count);
-    for (let i = 0; i < p.count; i++) { const u = (x + p.getX(i) + 3.4) / 6.6; a1[i] = u * 0.09; a2[i] = (1 - u) * 0.12; }   // Strom läuft von links nach rechts durch den Verband
-    hg.setAttribute('aAct', new THREE.BufferAttribute(a1, 1)); hg.setAttribute('aAct2', new THREE.BufferAttribute(a2, 1));
-    const hm = mitStromwelle(new THREE.MeshPhysicalMaterial({ color: 0xf2a898, roughness: 0.2, clearcoat: 1, transparent: true, opacity: 0.2,
-      side: THREE.DoubleSide, depthWrite: false }), UKam, true);
-    const huelle = new THREE.Mesh(hg, hm); huelle.renderOrder = 2; G.add(huelle);
-    const n = r > 0.4 ? 8 : 5, fm = new THREE.MeshPhysicalMaterial({ map: streifen(Math.round(l * 5)), roughness: 0.45, clearcoat: 0.5, emissive: 0x2a0503, emissiveIntensity: 0.5 });
-    const fg = liegend(r * 0.17, l - 0.06, 16);
-    for (let k = 0; k < n; k++) { const w = k / n * 6.283, m = new THREE.Mesh(fg, fm); m.position.set(0, Math.cos(w) * r * 0.6, Math.sin(w) * r * 0.6); G.add(m); }
-    const kern = new THREE.Mesh(kugel, kernMat); kern.scale.set(r * 0.55, r * 0.27, r * 0.27); G.add(kern);
-    const orte = [];
-    for (let k = 0; k < n; k++) for (let px = -l / 2 + 0.22; px < l / 2 - 0.15; px += 0.3) orte.push([px + (Math.random() - .5) * 0.1, (k + 0.5) / n * 6.283, r * 0.83]);
-    for (let i = 0; i < l * 7; i++) { const px = (Math.random() - .5) * (l - 0.4); if (Math.abs(px) > r * 0.75) orte.push([px, Math.random() * 6.283, r * 0.2]); }
-    const mito = new THREE.InstancedMesh(mitoGeo, mitoMat, orte.length);
-    orte.forEach((o, i) => { hilf.position.set(o[0], Math.cos(o[1]) * o[2], Math.sin(o[1]) * o[2]); hilf.rotation.set(0, 0, (Math.random() - .5) * 0.5);
-      hilf.scale.setScalar(r > 0.4 ? 1 : 0.75); hilf.updateMatrix(); mito.setMatrixAt(i, hilf.matrix); });
-    G.add(mito); return G;
+  zellG.position.y = MITTE_Y + 0.38; zellG.scale.setScalar(1.05);
+  const zug = zellZug = new THREE.Group(); zellG.add(zug); let blut;         // zug zieht sich bei jedem Schlag zusammen, das Haargefäß nicht
+  const mHaut = gewebe({ takt: UKam, zelle: 1, korn: 0.030, fein: 24, rau: 0.46 });
+  teil(geo('zelle', 'huelle'), mHaut, zug); teil(geo('zelle', 'nachbarL'), gewebe({ takt: UKam, zelle: 1, korn: 0.045, fein: 17, rau: 0.5 }), zug); teil(geo('zelle', 'nachbarR'), gewebe({ takt: UKam, zelle: 1, korn: 0.045, fein: 17, rau: 0.5 }), zug);
+  teil(geo('zelle', 'glanzL'), gewebe({ takt: UKam, zelle: 1, korn: 0.035, fein: 30 }), zug); teil(geo('zelle', 'glanzR'), gewebe({ takt: UKam, zelle: 1, korn: 0.035, fein: 30 }), zug);
+  teil(geo('zelle', 'faeden'), gewebe({ streifen: 1, korn: 0.016, rau: 0.44, lack: 0.45 }), zug);
+  teil(geo('zelle', 'speicher'), gewebe({ ca: 1, korn: 0.006, fein: 40, rau: 0.34, lack: 0.6 }), zug);
+  teil(geo('zelle', 'kern'), gewebe({ korn: 0.014, fein: 34, rau: 0.4 }), zug); teil(geo('zelle', 'chromatin'), gewebe({ korn: 0.012, fein: 42, rau: 0.42, lack: 0.5 }), zug); teil(geo('zelle', 'kernkoerper'), gewebe({ korn: 0.012, fein: 40 }), zug);
+  teil(geo('zelle', 'gefaess'), gewebe({ korn: 0.030, fein: 16, rau: 0.45 }), zellG);
+  const mMito = gewebe({ korn: 0.05, fein: 5, rau: 0.4, lack: 0.55 });
+  for (const [art, liste] of Object.entries(MODELL.zelle.kopf.inst)) {
+    const m = vielfach(geo('zelle', art), mMito, liste.length, zug);
+    liste.forEach((e, i) => { hilf.position.set(e[0], e[1], e[2]); hilf.quaternion.set(e[3], e[4], e[5], e[6]); hilf.scale.setScalar(e[7]); hilf.updateMatrix(); m.setMatrixAt(i, hilf.matrix);
+      m.setColorAt(i, new THREE.Color().setScalar(0.35 + 0.65 * Math.pow(e[8], 0.6))); });
+  }
+  { // Eiweiße auf der Hülle
+    const FARB = [0xf7cfc6, 0xe58d97, 0xf9e3cf, 0xcf7f9d].map(f => new THREE.Color(f)), m = vielfach(kugel(1), gewebe({ takt: UKam, zelle: 1, korn: 0.02, fein: 3, rau: 0.4 }), MODELL.zelle.kopf.eiweiss.length, zug, false);
+    MODELL.zelle.kopf.eiweiss.forEach((e, i) => { hilf.position.set(e[0], e[1], e[2]); hilf.scale.setScalar(e[3]); hilf.updateMatrix(); m.setMatrixAt(i, hilf.matrix); m.setColorAt(i, FARB[e[4]]); });
+    const r = new THREE.TorusGeometry(0.03, 0.011, 6, 12); r.setAttribute('aAo', new THREE.BufferAttribute(new Float32Array(r.attributes.position.count).fill(1), 1)); r.setAttribute('color', new THREE.BufferAttribute(new Float32Array(r.attributes.position.count * 3).fill(1), 3));
+    const p = vielfach(r, gewebe({ korn: 0.0, rau: 0.4 }), MODELL.zelle.kopf.poren.length, zug, false), z = new THREE.Vector3(0, 0, 1), v = new THREE.Vector3();   // Kernporen
+    MODELL.zelle.kopf.poren.forEach((q, i) => { hilf.position.set(...q).multiplyScalar(1.03); v.set(q[0] / .46, q[1] / .137, q[2] / .137).normalize(); hilf.quaternion.setFromUnitVectors(z, v); hilf.scale.setScalar(1); hilf.updateMatrix(); p.setMatrixAt(i, hilf.matrix); p.setColorAt(i, new THREE.Color(0xc9b6f5)); });
+    hilf.quaternion.identity();
+  }
+  const N_BLUT = 15, bahn = x => [-1.78 + 0.16 * Math.sin(x * 0.55 + 0.6), 0.42 + 0.15 * Math.sin(x * 0.4)];
+  blut = vielfach(scheibchen(), mBlut, N_BLUT, zellG); for (let i = 0; i < N_BLUT; i++) blut.setColorAt(i, new THREE.Color(i % 3 ? 0xd2362f : 0xdf5145));
+  const BL = Array.from({ length: N_BLUT }, (_, i) => ({ x: -7 + i * 14 / N_BLUT, r: Math.random() * 6, k: Math.random() * 6 })); let weg = 0;
+  function blutBewegen(dt, schub) {
+    weg += dt * (0.22 + 1.1 * schub);
+    BL.forEach((c, i) => { const x = ((c.x + weg + 7) % 14 + 14) % 14 - 7, [y, z] = bahn(x);
+      hilf.position.set(x, y + 0.05 * Math.sin(c.k), z + 0.05 * Math.cos(c.k)); hilf.rotation.set(0.25 * Math.sin(c.k + weg), 0.4 * Math.sin(c.r), 1.05 + 0.35 * Math.sin(c.r + weg * 0.7)); hilf.scale.setScalar(0.33); hilf.updateMatrix(); blut.setMatrixAt(i, hilf.matrix); });
+    blut.instanceMatrix.needsUpdate = true; hilf.rotation.set(0, 0, 0);
+  }
+  const N_CA = 420, sp = geo('zelle', 'speicher').attributes, CA = Array.from({ length: N_CA }, () => { const i = Math.floor(Math.random() * sp.position.count); return { p: new THREE.Vector3().fromBufferAttribute(sp.position, i), n: new THREE.Vector3().fromBufferAttribute(sp.normal, i), w: 0.05 + Math.random() * 0.13, t: Math.random() * 0.05 }; });
+  const mCa = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffc23a).multiplyScalar(1.5) }), kalzium = vielfach(new THREE.IcosahedronGeometry(1, 1), mCa, N_CA, zug, false); kalzium.receiveShadow = false;
+
+  zelleBewegen = (dt, tk) => {
+    const kraft = Math.min(1.25, letzteKraft); blutBewegen(dt, gauss(tk - 0.25, 0.09) * kraft);
+    for (let i = 0; i < N_CA; i++) { const q = CA[i], a = smooth(0.03 + q.t, 0.16 + q.t, tk) * (1 - smooth(SYST, SYST * 1.75, tk)); hilf.position.copy(q.p).addScaledVector(q.n, q.w * a); hilf.scale.setScalar(Math.max(0.0001, 0.0135 * Math.min(1, a * 2.5) * (0.4 + 0.6 * kraft))); hilf.updateMatrix(); kalzium.setMatrixAt(i, hilf.matrix); }
+    kalzium.instanceMatrix.needsUpdate = true;
   };
-  const mitte = bauZelle(0.56, 2.6, 0, 0, 0);
-  bauZelle(0.56, 2.0, -2.34, 0, 0);                                     // Nachbarin links
-  bauZelle(0.3, 1.7, 1.33 + 0.84, 0.3 + 0.13, 0.15); bauZelle(0.3, 1.7, 1.33 + 0.84, -0.3 - 0.13, -0.15);   // rechts teilt sich der Verband: zwei Nachbarinnen
-  const glanz = x => { const mat = new THREE.MeshStandardMaterial({ color: 0xffe1c8, roughness: 0.5, emissive: 0x2a8cff, emissiveIntensity: 0 });
-    const m = new THREE.Mesh(liegend(0.575, 0.045, 40), mat); m.position.x = x; mitte.add(m); return mat; };
-  glanzL = glanz(-1.32); glanzR = glanz(1.32);
+  // Orte der Beschriftungen, umgerechnet in das Koordinatensystem des Herzens
+  const inst = MODELL.zelle.kopf.inst, ort = (n, x, y, z) => { ZELL_ORT[n] = new THREE.Vector3(x, y, z).multiplyScalar(1.05).add(zellG.position); };
+  const auf = inst.mitoauf.filter(e => e[0] > 0.7 && e[0] < 1.6).sort((a, b) => (b[1] * .52 + b[2] * .85) - (a[1] * .52 + a[2] * .85))[0] ?? inst.mitoauf[0]; ort('mito', auf[0], auf[1] + 0.03, auf[2] + 0.05);
+  const fp = geo('zelle', 'faeden').attributes.position; let bf = -9, best = -9;
+  for (let i = 0; i < fp.count; i++) { const y = fp.getY(i), z = fp.getZ(i); if (Math.abs(fp.getX(i) + 0.05) < 0.03 && y > -0.62 && y < -0.1 && z > bf) { bf = z; ort('fibr', fp.getX(i), y, z); } }
+  for (let i = 0; i < sp.position.count; i += 23) { const x = sp.position.getX(i), y = sp.position.getY(i), z = sp.position.getZ(i), g = y * .3 + z - Math.abs(x + 1.6) * 0.8 - (Object.values(inst).flat().some(e => Math.abs(e[0] - x) < e[7] * 1.05 && Math.hypot(e[1] - y, e[2] - z) < 0.2) ? 2 : 0); if (g > best) { best = g; ort('speicher', x, y, z); } }
+  ort('kern', 0.05, 0.12, 0.42); ort('membran', 2.3, 0.72, 0.68); ort('glanz', 2.68, -0.05, 1.0); ort('gefaess', 1.9, -1.62, 0.95);
 }
 
 // --- Sarkomer: dicke Fäden (Myosin) in der Mitte, dünne Fäden (Aktin) an den beiden Endscheiben ---
@@ -838,26 +787,27 @@ let sarkoBewegen;
     const y = (i + j / 2 + m * 0.5) * A, z = (j * 0.866 + m * 0.2887) * A;
     if (Math.hypot(y, z) < 0.72) duenn.push([y, z]);
   }
-  const myosin = new THREE.InstancedMesh(liegend(0.05, ML, 14), new THREE.MeshPhysicalMaterial({ color: 0xd04a3c, roughness: 0.4, clearcoat: 0.6, emissive: 0x3a0806, emissiveIntensity: 0.6 }), dick.length);
+  const mMyo = gewebe({ korn: 0.004, fein: 60, rau: 0.42, lack: 0.5 }), myoGeo = geo('sarkomer', 'myosin'), myosin = vielfach(myoGeo, mMyo, dick.length, sarkoG);
   dick.forEach((d, i) => { hilf.position.set(0, d[0], d[1]); hilf.rotation.set(0, 0, 0); hilf.scale.setScalar(1); hilf.updateMatrix(); myosin.setMatrixAt(i, hilf.matrix); });
-  sarkoG.add(myosin);
-  const aktin = new THREE.InstancedMesh(liegend(0.02, 1, 8), new THREE.MeshStandardMaterial({ color: 0xf6e3b4, roughness: 0.45, emissive: 0x5a4a20, emissiveIntensity: 0.5 }), duenn.length * 4);
-  aktin.frustumCulled = false; sarkoG.add(aktin);
+  const mAkt = gewebe({ korn: 0.002, fein: 80, rau: 0.4, lack: 0.5 }), aktin = vielfach(geo('sarkomer', 'aktin'), mAkt, duenn.length * 2, sarkoG), ansatz = vielfach(geo('sarkomer', 'ansatz'), mAkt, duenn.length * 2, sarkoG);
   // Köpfchen: sitzen spiralig auf beiden Hälften jedes dicken Fadens, die Mitte bleibt frei
   const kopf = [];
   for (const d of dick) for (const s of [-1, 1]) for (let i = 0; i < 7; i++) kopf.push({ y: d[0], z: d[1], x: s * (0.14 + i * 0.092), w: i * 1.047 + (s > 0 ? 0.5 : 0), ph: Math.random() * 6.283 });
-  const kg = new THREE.SphereGeometry(1, 10, 8);
-  const koepfe = new THREE.InstancedMesh(kg, new THREE.MeshStandardMaterial({ color: 0xffb35a, roughness: 0.4, emissive: 0xff6a10, emissiveIntensity: 0.35 }), kopf.length);
-  koepfe.frustumCulled = false; sarkoG.add(koepfe);
-  const zMat = new THREE.MeshPhysicalMaterial({ color: 0x9d90ea, roughness: 0.3, clearcoat: 0.7, transparent: true, opacity: 0.72, depthWrite: false, emissive: 0x2a1a70, emissiveIntensity: 0.6 });
-  const zL = new THREE.Mesh(liegend(0.86, 0.035, 48), zMat), zR = new THREE.Mesh(liegend(0.86, 0.035, 48), zMat);
-  zL.renderOrder = zR.renderOrder = 2; sarkoG.add(zL); sarkoG.add(zR);
-  const nCa = 140, cp = new Float32Array(nCa * 3);
-  for (let i = 0; i < nCa; i++) { const w = Math.random() * 6.283, r = Math.sqrt(Math.random()) * 0.8; cp.set([(Math.random() - .5) * 2.1, Math.cos(w) * r, Math.sin(w) * r], i * 3); }
-  const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.BufferAttribute(cp, 3));
-  const kalzium = new THREE.Points(cg, new THREE.PointsMaterial({ size: 0.24, map: leuchtTextur('rgba(255,228,120,1)'), transparent: true, opacity: 0,
-    blending: THREE.AdditiveBlending, depthWrite: false }));
-  sarkoG.add(kalzium); sarkoG.scale.setScalar(1.25);
+  const koepfe = vielfach(geo('sarkomer', 'kopf'), gewebe({ korn: 0.05, fein: 5, rau: 0.38, lack: 0.6 }), kopf.length, sarkoG);
+  const zMat = gewebe({ korn: 0.006, fein: 50, rau: 0.4, lack: 0.5 }), zGeo = geo('sarkomer', 'scheibe'), zL = teil(zGeo, zMat, sarkoG), zR = teil(zGeo, zMat, sarkoG);
+  // Nachbar-Sarkomere: links und rechts in derselben Kette, dahinter weitere Muskelfäden (vereinfacht, meist unscharf)
+  const nachbarn = [], stab = schlicht(liegend(0.021, AL, 7)), platte = schlicht(liegend(0.86, 0.05, 40)), mN = gewebe({ korn: 0.004, fein: 40 }, { color: 0xf0d8a4 }), mP = gewebe({ korn: 0.01, fein: 24 }, { color: 0x77608f });
+  for (const [k, y, z] of [[-1, 0, 0], [1, 0, 0], [-1, 1.9, -3.8], [0, 2.1, -3.7], [1, 1.9, -3.9], [-1, -2.0, -3.6], [0, -2.1, -3.8], [1, -1.9, -3.7]]) {
+    const G = new THREE.Group(); G.position.set(0, y, z); G.userData.k = k; sarkoG.add(G); nachbarn.push(G);
+    const my = vielfach(myoGeo, mMyo, dick.length, G, !z), ak = vielfach(stab, mN, duenn.length * 2, G, !z);
+    hilf.rotation.set(0, 0, 0); hilf.scale.setScalar(1);
+    dick.forEach((d, i) => { hilf.position.set(0, d[0], d[1]); hilf.updateMatrix(); my.setMatrixAt(i, hilf.matrix); });
+    duenn.forEach((d, i) => { for (let s = 0; s < 2; s++) { hilf.position.set((s ? 1 : -1) * (1.35 - AL / 2), d[0], d[1]); hilf.updateMatrix(); ak.setMatrixAt(i * 2 + s, hilf.matrix); } });
+    for (const v of z ? [-1, 1] : [k]) teil(platte, mP, G).position.x = v * 1.35;
+  }
+  // Kalzium: goldene Kugeln zwischen den Fäden
+  const nCa = 150, caOrt = Array.from({ length: nCa }, () => { const w = Math.random() * 6.283, r = Math.sqrt(Math.random()) * 0.84; return [(Math.random() - .5) * 2.2, w, r, Math.random() * 6.283]; });
+  const kalzium = vielfach(new THREE.IcosahedronGeometry(1, 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffc23a).multiplyScalar(1.6) }), nCa, sarkoG, false); sarkoG.scale.setScalar(1.25);
   const oben = new THREE.Vector3(0, 1, 0), richt = new THREE.Vector3();
   sarkoBewegen = (zug, ca, takt) => {
     const z = (2.7 - 0.42 * zug) / 2;                        // halbe Länge: die Endscheiben rücken zusammen, die Fäden bleiben gleich lang
@@ -866,31 +816,31 @@ let sarkoBewegen;
     duenn.forEach((d, i) => {
       for (let s = 0; s < 2; s++) {
         const v = s ? 1 : -1;
-        hilf.position.set(v * (z - AL / 2), d[0], d[1]); hilf.scale.set(AL, 1, 1); hilf.updateMatrix(); aktin.setMatrixAt(i * 4 + s, hilf.matrix);
-        hilf.position.set(v * (z + SL / 2), d[0], d[1]); hilf.scale.set(SL, 1, 1); hilf.updateMatrix(); aktin.setMatrixAt(i * 4 + 2 + s, hilf.matrix);   // Ansatz des Nachbar-Sarkomers
+        hilf.position.set(v * (z - AL / 2), d[0], d[1]); hilf.scale.set(v, 1, v); hilf.updateMatrix(); aktin.setMatrixAt(i * 2 + s, hilf.matrix);
+        hilf.position.set(v * (z + SL / 2), d[0], d[1]); hilf.scale.setScalar(1); hilf.updateMatrix(); ansatz.setMatrixAt(i * 2 + s, hilf.matrix);   // Ansatz des Nachbar-Sarkomers
       }
     });
-    aktin.instanceMatrix.needsUpdate = true;
+    aktin.instanceMatrix.needsUpdate = ansatz.instanceMatrix.needsUpdate = true;
+    for (const G of nachbarn) { G.position.x = G.userData.k * 2 * z; G.scale.x = z / 1.35; }
     kopf.forEach((k, i) => {                                 // mit Kalzium richten sich die Köpfchen auf und rudern zur Mitte
-      const ruder = ca * (0.5 + 0.5 * Math.sin(takt * 38 + k.ph)), ab = 0.062 + 0.022 * ca;
+      const ruder = ca * (0.5 + 0.5 * Math.sin(takt * 38 + k.ph)), ab = 0.092 + 0.022 * ca;
       richt.set(-Math.sign(k.x) * (0.15 + 0.9 * ruder), Math.cos(k.w), Math.sin(k.w)).normalize();
       hilf.position.set(k.x + richt.x * 0.03, k.y + Math.cos(k.w) * ab, k.z + Math.sin(k.w) * ab);
-      hilf.quaternion.setFromUnitVectors(oben, richt); hilf.scale.set(0.028, 0.06, 0.028); hilf.updateMatrix(); koepfe.setMatrixAt(i, hilf.matrix);
+      hilf.quaternion.setFromUnitVectors(oben, richt); hilf.scale.setScalar(0.078); hilf.updateMatrix(); koepfe.setMatrixAt(i, hilf.matrix);
     });
     koepfe.instanceMatrix.needsUpdate = true;
-    kalzium.material.opacity = ca * 0.95; kalzium.rotation.x = takt * 0.8;
+    caOrt.forEach((q, i) => { const w = q[1] + takt * 0.8; hilf.position.set(q[0] * (z / 1.35) + 0.03 * Math.sin(takt * 5 + q[3]), Math.cos(w) * q[2], Math.sin(w) * q[2]); hilf.rotation.set(0, 0, 0); hilf.scale.setScalar(Math.max(0.0001, 0.024 * ca)); hilf.updateMatrix(); kalzium.setMatrixAt(i, hilf.matrix); });
+    kalzium.instanceMatrix.needsUpdate = true;
   };
 }
 let letzteKraft = 1;
-function tiefBewegen(zug, ca, tk) {
+function tiefBewegen(zug, ca, tk, dt) {
   if (ebene === 3) {
     wandMuskel.scale.set(1 - 0.06 * zug, 1 - 0.06 * zug, 1 + 0.3 * zug);          // die Wand wird beim Schlag dicker
     purkinjeMat.emissiveIntensity = UKam.uMode.value ? 0 : 2.4 * gauss(tk - 0.01, 0.03);   // Leitungsfasern leuchten nur beim normalen Schlag
   } else if (ebene === 4) {
-    zellG.scale.set(1 - 0.1 * zug, 1 + 0.05 * zug, 1 + 0.05 * zug);                // die Zellen werden kürzer und etwas dicker
-    const um = UKam.uMode.value;                                                   // beim Extraschlag kommt der Strom von der anderen Seite
-    glanzL.emissiveIntensity = 1.8 * gauss(tk - (um ? 0.085 : 0.03), 0.02); glanzR.emissiveIntensity = 1.8 * gauss(tk - (um ? 0.037 : 0.065), 0.02);
-    mitoMat.emissiveIntensity = 0.4 + 0.6 * zug;
+    zellZug.scale.set(1 - 0.085 * zug, 1 + 0.045 * zug, 1 + 0.045 * zug);          // die Zellen werden kürzer und etwas dicker
+    U.uCa.value = ca; zelleBewegen(dt, tk);
   } else if (ebene === 5) sarkoBewegen(zug, ca, sim);
 }
 
@@ -962,6 +912,9 @@ const TEXTE = {
     kern: { titel: 'Zellkern', text: 'Er enthält den Bauplan der Zelle. Herzmuskelzellen teilen sich nach der Kindheit kaum noch. Die meisten begleiten dich ein Leben lang.' },
     mito: { titel: 'Mitochondrien', text: 'Die Kraftwerke der Zelle. Sie machen aus Sauerstoff und Nährstoffen die Energie für jeden Schlag. Weil das Herz nie Pause macht, sitzen in seinen Zellen besonders viele davon.' },
     fibr: { titel: 'Muskelfäden (Myofibrillen)', text: 'Lange Stränge, die die Zelle der Länge nach durchziehen. Jeder Strang ist eine Kette aus vielen gleichen Gliedern, den Sarkomeren. Daher kommt das Streifenmuster.' },
+    // die zwei folgenden: Entwurf 22.12.2026, ungeprüft
+    speicher: { titel: 'Kalziumspeicher', text: 'Ein feines Geflecht um jeden Muskelfaden. Bei jedem Schlag gibt es Kalzium frei, danach pumpt es das Kalzium wieder zurück. Erst dann kann der Muskel loslassen.' },
+    gefaess: { titel: 'Haargefäß', text: 'Eines der feinsten Blutgefäße, kaum breiter als ein rotes Blutkörperchen. Hier geht der Sauerstoff aus dem Blut zur Muskelzelle hinüber.' },
     glanz: { titel: 'Verbindung zur Nachbarzelle (Glanzstreifen)', text: 'An den Enden sind die Zellen fest miteinander verzahnt, damit der Zug von Zelle zu Zelle weitergeht. Winzige Poren lassen den Strom direkt überspringen. So schlagen alle Zellen einer Kammer fast gleichzeitig.' },
     // --- Sarkomer (Entwurf 18.11.2026) ---
     myosin: { titel: 'Dicke Fäden (Myosin)', text: 'Aus ihnen ragen kleine Köpfchen. Ist Kalzium da, greifen die Köpfchen nach den dünnen Fäden, knicken ab und lassen wieder los, immer wieder, wie viele kleine Ruder. Jeder Ruderschlag kostet Energie aus den Mitochondrien.' },
@@ -1152,8 +1105,8 @@ function klickImHerz(e) {                                     // Bildschirmpunkt
 
 // Wechsel außen ↔ innen: die Kamera taucht in das Herz ein, im dunkelsten Moment wird die Ansicht getauscht
 // Ebenen: 0 = Herz von außen, 1 = Herz von innen, 2 = Mensch, 3 = Herzwand, 4 = Muskelzelle, 5 = Sarkomer. NAV = Reihenfolge der Liste links.
-const ABSTAND = [9.2, 8.6, 9.4, 8.2, 8.6, 8.2], NAV = [2, 0, 1, 3, 4, 5];
-const SICHT = [[0.2, -0.35], [0.2, -0.35], [-0.7, -0.9], [0.2, -0.35], [0.2, -0.35], [0.2, -0.35]];   // SICHT = Kamerahöhe, Blickhöhe
+const ABSTAND = [9.2, 8.6, 8.2, 7.4, 8.6, 8.2], NAV = [2, 0, 1, 3, 4, 5];
+const SICHT = [[0.2, -0.35], [0.2, -0.35], [-0.6, -0.75], [0.2, -0.35], [0.2, -0.35], [0.2, -0.35]];   // SICHT = Kamerahöhe, Blickhöhe
 // Der Knopf führt immer eine Ebene tiefer, von ganz unten zurück zum ganzen Herzen
 const KNOPF_TEXT = ['Ins Herz hineinsehen', 'Tiefer: in die Herzwand', 'Zum Herzen fliegen', 'Tiefer: in die Muskelzelle', 'Tiefer: ins Sarkomer', 'Zurück zum ganzen Herzen'],
   KNOPF_ZIEL = [1, 3, 0, 4, 5, 0];
@@ -1161,16 +1114,19 @@ const HOCH = [2, 0, -1, 1, 3, 4];                            // Knopf "Zurück":
 const knopfZurueck = document.getElementById('zurueck');
 const knopfInnen = document.getElementById('hinein'), blende = document.getElementById('blende'), navKnopf = document.querySelectorAll('nav button');
 const sicht = { cy: SICHT[2][0], ly: SICHT[2][1] };
+// Größenangaben neben der Ebene: gerundet, Allgemeinwissen, ungeprüft
+const unterEl = document.querySelector('header .unter'), MASSE = ['etwa so groß wie eine Faust', 'etwa so groß wie eine Faust, aufgeschnitten', 'das Herz an seinem Platz', 'etwa ein Zentimeter dick', 'etwa ein Zehntel Millimeter lang', 'etwa zwei Tausendstel Millimeter lang'];
 let flug = null, danach = null, blendeWert = 0, tourWartet = false;
 function ebeneSetzen(z) {
   const vorher = ebene;
   ebene = z; aussen.visible = z === 0 || z === 2; innen.visible = z === 1; mensch.visible = z === 2;
   wandG.visible = z === 3; zellG.visible = z === 4; sarkoG.visible = z === 5;
-  herz.scale.setScalar(z === 2 ? KLEIN : 1); for (const b of blasen) b.visible = z !== 2;
-  if (z === 1) { drehY = 0; drehX = 0; } else if (z >= 3) { drehY = -0.5; drehX = 0.32; } else if (vorher === 1 || vorher >= 3) { drehY = -0.15; drehX = 0.05; }
+  herz.scale.setScalar(z === 2 ? KLEIN : 1); for (const b of blasen) b.visible = z >= 3; staub.visible = z !== 2;
+  if (z === 1) { drehY = 0; drehX = 0; } else if (z >= 3) { drehY = z === 4 ? 0.18 : -0.5; drehX = z === 4 ? 0.16 : 0.32; } else if (vorher === 1 || vorher >= 3) { drehY = -0.15; drehX = 0.05; }
   sicht.cy = SICHT[z][0]; sicht.ly = SICHT[z][1];
-  rand.intensity = z === 1 ? 0 : 2.2;                    // innen kein türkises Kantenlicht: es sähe aus wie der Strom
+  rand.intensity = z === 1 ? 0 : W.randS;                    // innen kein türkises Kantenlicht: es sähe aus wie der Strom
   navKnopf.forEach((b, i) => b.classList.toggle('aktiv', NAV[i] === z));
+  unterEl.textContent = 'Ebene ' + (NAV.indexOf(z) + 1) + ' von 6 · ' + MASSE[z];
   knopfInnen.textContent = KNOPF_TEXT[z]; knopfZurueck.disabled = HOCH[z] < 0;
   for (const m of MARKEN) for (const e of [m.el, m.linie, m.kreis]) e.classList.toggle('aus', m.ebene !== z);
   if (!ablauf) zeige(ruheText());
@@ -1218,9 +1174,11 @@ welt.addEventListener('wheel', e => { e.preventDefault(); kameraAbstand = Math.m
 const ZENTRUM = [0.7, 0.22, -1.05, 0.5, 0.5, 0.5], HALB = [1.95, 1.85, 2.65, 1.2, 1.0, 1.25];
 let versatz = 0, hochFaktor = 1;
 const navEl = document.querySelector('nav'), kopfEl = document.querySelector('header'), untenEl = document.querySelector('.unten');
+let stufe = Math.min(devicePixelRatio, HANDY ? 1.5 : 1.75), gemessen = 0, bilder = 0;   // stufe = Auflösung, wird bei zu niedriger Bildrate gesenkt
 function groesse() {
   const w = innerWidth, h = innerHeight;
-  renderer.setSize(w, h, false); camera.aspect = w / h;
+  renderer.setPixelRatio(stufe); renderer.setSize(w, h, false); camera.aspect = w / h;
+  const W2 = Math.round(w * stufe), H2 = Math.round(h * stufe); ziel.setSize(W2, H2); linse.uniforms.px.value.set(1 / W2, 1 / H2);
   if (w > 1000) { camera.clearViewOffset(); versatz = 0; hochFaktor = 1; }
   camera.updateProjectionMatrix();
   const r = kv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio, 2);
@@ -1264,11 +1222,13 @@ const MARKEN = [
   { ebene: 3, teil: 'myo', ort: new THREE.Vector3(0.3, MITTE_Y + 0.3, -0.1), dx: 60, dy: -190, t: 'Muskelschicht', u: 'Fasern in gekreuzten Lagen' },
   { ebene: 3, teil: 'kranz', ort: new THREE.Vector3(-1.47, MITTE_Y + 0.5, 0.6), dx: -120, dy: -80, t: 'Herzkranzgefäß', u: 'versorgt den Muskel selbst' },
   { ebene: 3, teil: 'epi', ort: new THREE.Vector3(-1.6, MITTE_Y - 0.6, 0.47), dx: -110, dy: 50, t: 'Außenhaut', u: 'überzieht das Herz' },
-  { ebene: 4, teil: 'kern', ort: new THREE.Vector3(0, MITTE_Y, 0.1), dx: 40, dy: -120, t: 'Zellkern', u: 'der Bauplan' },
-  { ebene: 4, teil: 'mito', ort: new THREE.Vector3(0.75, MITTE_Y + 0.4, 0.2), dx: 170, dy: -170, t: 'Mitochondrien', u: 'Kraftwerke der Zelle' },
-  { ebene: 4, teil: 'fibr', ort: new THREE.Vector3(-0.6, MITTE_Y - 0.3, 0.3), dx: -90, dy: 110, t: 'Muskelfäden', u: 'quer gestreift' },
-  { ebene: 4, teil: 'glanz', ort: new THREE.Vector3(1.32, MITTE_Y - 0.3, 0.35), dx: 120, dy: 200, t: 'Verbindung zur Nachbarzelle', u: 'hier springt der Strom über' },
-  { ebene: 4, teil: 'membran', ort: new THREE.Vector3(-0.95, MITTE_Y + 0.5, 0.15), dx: -150, dy: -230, t: 'Zellhülle', u: 'leitet den Strom' },
+  { ebene: 4, teil: 'kern', ort: ZELL_ORT.kern, dx: 20, dy: -190, t: 'Zellkern', u: 'der Bauplan' },
+  { ebene: 4, teil: 'mito', ort: ZELL_ORT.mito, dx: 60, dy: -165, t: 'Mitochondrien', u: 'Kraftwerke der Zelle' },
+  { ebene: 4, teil: 'fibr', ort: ZELL_ORT.fibr, dx: 90, dy: 150, t: 'Muskelfäden', u: 'quer gestreift' },
+  { ebene: 4, teil: 'speicher', ort: ZELL_ORT.speicher, dx: -110, dy: 165, t: 'Kalziumspeicher', u: 'gibt das Startsignal frei' },
+  { ebene: 4, teil: 'glanz', ort: ZELL_ORT.glanz, dx: 70, dy: 30, t: 'Verbindung zur Nachbarzelle', u: 'hier springt der Strom über' },
+  { ebene: 4, teil: 'gefaess', ort: ZELL_ORT.gefaess, dx: 120, dy: 10, t: 'Haargefäß', u: 'bringt Sauerstoff' },
+  { ebene: 4, teil: 'membran', ort: ZELL_ORT.membran, dx: 70, dy: -130, t: 'Zellhülle', u: 'leitet den Strom' },
   { ebene: 5, teil: 'myosin', ort: new THREE.Vector3(0.25, MITTE_Y + 0.58, 0), dx: 50, dy: -170, t: 'Dicke Fäden', u: 'Myosin, mit Köpfchen' },
   { ebene: 5, teil: 'aktin', ort: new THREE.Vector3(-1.25, MITTE_Y - 0.4, 0.5), dx: -110, dy: 150, t: 'Dünne Fäden', u: 'Aktin, hängen an der Endscheibe' },
   { ebene: 5, teil: 'zscheibe', ort: new THREE.Vector3(1.62, MITTE_Y + 0.85, 0), dx: 120, dy: -90, t: 'Endscheibe', u: 'Grenze zum nächsten Sarkomer' },
@@ -1290,7 +1250,7 @@ const MARKEN = [
 }
 ebeneSetzen(2);                                             // Einstieg: der Mensch
 function markenSetzen() {
-  const k0 = Math.min(1, innerWidth / 1200);
+  const k0 = Math.min(1, innerWidth / 1200), eng = innerWidth <= 760, gesetzt = [];
   for (const m of MARKEN) {
     if (m.ebene !== ebene) continue;
     vv.copy(m.ort); herz.localToWorld(vv); vv.project(camera);
@@ -1298,8 +1258,14 @@ function markenSetzen() {
     // am linken Bildrand (Handy) nach rechts beschriften und am rechten nach links, sonst wird die Schrift abgeschnitten
     const k = m.ebene >= 3 ? Math.max(k0, 0.55) : k0;        // tiefere Ebenen: am Handy größerer Abstand, sonst liegen die Schriften übereinander
     const links = x > 190 && (m.dx < 0 || x + m.dx * k + 170 > innerWidth);
-    const lx = x + (links ? -Math.abs(m.dx) : Math.abs(m.dx)) * k, ly = y + m.dy * k;
+    let lx = x + (links ? -Math.abs(m.dx) : Math.abs(m.dx)) * k, ly = y + m.dy * k;
     m.el.classList.toggle('links', links);
+    if (eng && (m.knoten || ebene >= 3)) {                                                 // Handy: Schrift ganz im Bild halten und Überlappungen nach oben oder unten auflösen
+      const b = m.breite ||= m.el.offsetWidth; lx = links ? Math.max(b + 14, Math.min(innerWidth + 2, lx)) : Math.max(-2, Math.min(innerWidth - b - 14, lx));
+      const l = links ? lx - 8 - b : lx + 8, frei = v => !gesetzt.some(g => l < g.r + 6 && l + b + 6 > g.l && Math.abs(ly + v - g.y) < 36);
+      let v = 0; for (let i = 0; i < 40 && !frei(v); i++) v = (i >> 1) * 4 * (i % 2 ? -1 : 1);
+      m.schub = (m.schub ?? v) + (v - (m.schub ?? v)) * 0.12; gesetzt.push({ l, r: l + b, y: ly + v }); ly += m.schub;
+    }
     m.kreis.setAttribute('cx', x); m.kreis.setAttribute('cy', y);
     m.linie.setAttribute('x1', x); m.linie.setAttribute('y1', y); m.linie.setAttribute('x2', lx); m.linie.setAttribute('y2', ly);
     m.el.style.left = lx + 'px'; m.el.style.top = ly + 'px';
@@ -1309,7 +1275,7 @@ function markenSetzen() {
 // ---------- Bildschleife ----------
 let zuletzt = performance.now(), uhr = 0;
 function bild(jetzt) {
-  const echt = Math.min(0.05, (jetzt - zuletzt) / 1000); zuletzt = jetzt; uhr += echt;
+  const roh = (jetzt - zuletzt) / 1000, echt = Math.min(0.05, roh); zuletzt = jetzt; uhr += echt;
   if (tourWartet && !flug) {
     if (ebene !== 1) wechsel(1);
     else if (Math.abs(puls - 60) < 2) { tourWartet = false; t0Tour = sim <= naechsterSA - 0.5 ? naechsterSA : naechsterSA + TAKT; tourStart(HERZ_SCHRITTE); }   // beim nächsten passenden Herzschlag einsteigen
@@ -1337,7 +1303,7 @@ function bild(jetzt) {
   const vk = (tv > 0.05 && tv < 0.22) ? Math.sin(Math.PI * (tv - 0.05) / 0.17) : 0;
   vorhofR.scale.setScalar(1 - 0.10 * vk); vorhofL.scale.setScalar(1 - 0.10 * vk);
   const s = 0.80 + 0.20 * F; kammern.scale.set(s, 0.93 + 0.07 * F, s);
-  const druck = pulsWert(sim + 0.1); aorta.mat.emissiveIntensity = 0.08 + 0.5 * druck;
+  const druck = pulsWert(sim + 0.1); aorta.mat.emissiveIntensity = 0.16 * druck;
 
   // wandernder Impuls
   let hell = 0;
@@ -1345,7 +1311,7 @@ function bild(jetzt) {
   else if (tv >= D_VORHOF && tv < AV_PAUSE) { impuls.position.copy(AV); hell = 0.6; }
   if (tk >= 0 && tk < 0.07 && UKam.uMode.value === 0) { impuls.position.lerpVectors(AV, SPITZE, tk / 0.07); hell = 1; }
   if (tk >= 0 && tk < D_EXTRA && UKam.uMode.value === 1) { impuls.position.copy(EKTOP); hell = 1 - tk / D_EXTRA; }
-  impuls.material.opacity = hell * 0.7; impulsLicht.position.copy(impuls.position); impulsLicht.intensity = hell * 2.5;
+  impuls.material.opacity = hell * 0.7; impulsLicht.position.copy(impuls.position); { const g = aussen.getWorldScale(vv).x; impulsLicht.intensity = hell * 2.5 * g * g; impulsLicht.distance = 3.5 * g; }   // Licht schrumpft mit dem Herzen, sonst blendet es in der Menschansicht die Lunge aus
   pSA.material.opacity = 0.3 + 0.7 * gauss(tv, 0.03); pAV.material.opacity = 0.25 + 0.7 * gauss(tv - 0.12, 0.04);
   pSA2.material.opacity = pSA.material.opacity; pAV2.material.opacity = pAV.material.opacity;
 
@@ -1357,7 +1323,7 @@ function bild(jetzt) {
     const staerke = Math.min(1.25, Math.max(0.35, letzteKraft));   // Extraschlag schwach, Schlag nach der Pause kräftig
     const zug = tk >= 0 ? smooth(0.03, 0.03 + SYST * 0.4, tk) * (1 - smooth(SYST * 0.93, SYST * 1.5, tk)) * staerke : 0;
     const ca = tk >= 0 ? smooth(0, 0.05, tk) * (1 - smooth(SYST * 0.67, SYST * 1.4, tk)) : 0;
-    tiefBewegen(zug, ca, tk);
+    tiefBewegen(zug, ca, tk, dt);
   }
 
   if (flug) {
@@ -1383,11 +1349,11 @@ function bild(jetzt) {
   }
   if (!flug || flug.art !== 'tauch') blendeWert = Math.max(0, blendeWert - echt * 1.5);
   blende.style.opacity = blendeWert;
-  mensch.rotation.copy(herz.rotation); herzSchein.material.opacity = 0.3 + 0.5 * pulsWert(sim + 0.1);
+  mensch.rotation.copy(herz.rotation); herzSchein.material.opacity = 0.10 + 0.22 * pulsWert(sim + 0.1);
   // Beim Zoom zum Herzen löst sich erst die Haut auf, dann das Skelett, zuletzt die Lunge
   const me = flug && flug.art !== 'tauch' ? menschE : 0;
-  hautMat.uniforms.uStark.value = 0.7 * (1 - smooth(0.08, 0.45, me)); knochenMat.uniforms.uStark.value = 0.55 * (1 - smooth(0.4, 0.8, me));
-  lungeMat.uniforms.uStark.value = 0.3 * (1 - smooth(0.7, 1, me));
+  hautMat.uniforms.uStark.value = 0.34 * (1 - smooth(0.08, 0.45, me)); knochenMat.userData.weg.value = smooth(0.35, 0.8, me) * 1.01; lungeMat.userData.weg.value = smooth(0.6, 0.95, me) * 1.01;
+  rand.intensity = W.randS * (mensch.visible ? 0.15 + 0.85 * smooth(0.85, 1, me) : 1);   // das Gegenlicht wirft keine Schatten und schiene sonst von hinten durch den Körper auf die Lunge
 
   zellenBewegen(dt, sim);
   staub.rotation.y = uhr * 0.01; for (const b of blasen) b.position.y += Math.sin(uhr * 0.3 + b.userData.p) * echt * 0.06;
@@ -1406,7 +1372,10 @@ function bild(jetzt) {
     const soll = fo ? 1 : HALB[ebene] * 1.08 * h / Math.max(120, frei1 - frei0) / Math.tan(Math.PI / 9) / ABSTAND[ebene];
     hochFaktor += (Math.max(1, soll) - hochFaktor) * Math.min(1, echt * 4);
   }
-  renderer.render(scene, camera);
+  linse.uniforms.scharf.value = ab - 0.35 * (ebene === 4 ? 1 : 0.6); linse.uniforms.tiefeS.value = LINSE_TIEFE[ebene]; linse.uniforms.maxR.value = Math.max(HANDY ? 7 : 5, innerHeight * stufe / 62) * LINSE_STAERKE[ebene];
+  scene.updateMatrixWorld(); renderer.setRenderTarget(ziel); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(flach, fk);
+  if (roh < 0.4) { gemessen += roh; bilder++; }
+  if (gemessen > 2.5) { window.bildrate = bilder / gemessen; if (window.bildrate < 28 && stufe > 0.8) { stufe = Math.max(0.8, stufe * 0.82); groesse(); gezeichnetBis = Math.max(0, sim - FENSTER * 0.95); } gemessen = bilder = 0; }
 
   markenSetzen();
   fuellEl.style.height = Math.min(100, F / 1.38 * 100) + '%';
@@ -1415,7 +1384,20 @@ function bild(jetzt) {
 }
 requestAnimationFrame(bild);
 // Netlify blendet im kostenlosen Tarif unten rechts ein Schild ein (eigenes Skript am Seitenende). Dann am Handy die Tafel darüber setzen.
-addEventListener('load', () => { if (document.querySelector('script[src*="/.netlify/scripts/hud"]')) document.body.classList.add('mit-schild'); });
+const schild = () => { if (document.querySelector('script[src*="/.netlify/scripts/hud"]')) document.body.classList.add('mit-schild'); };
+if (document.readyState === 'complete') schild(); else addEventListener('load', schild);
+</script>
+<script>
+// Lader: packt die 3D-Modelle aus (Browser-eigene Entpackung) und startet danach das Hauptskript oben
+const MODELL = {};
+(async () => {
+  await Promise.all([...document.querySelectorAll('script[data-modell]')].map(async el => {
+    const roh = atob(el.textContent.trim()), u = new Uint8Array(roh.length); for (let i = 0; i < roh.length; i++) u[i] = roh.charCodeAt(i);
+    const b = await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer(), n = new DataView(b).getUint32(0, true);
+    MODELL[el.dataset.modell] = { kopf: JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), b, ab: 4 + n }; el.remove();
+  }));
+  const h = document.createElement('script'); h.textContent = document.getElementById('haupt').textContent; document.body.append(h);
+})().catch(e => { console.error(e); document.getElementById('text').textContent = 'Die 3D-Ansicht konnte nicht geladen werden. Bitte einen aktuellen Browser verwenden.'; });
 </script>
 </body>
 </html>
