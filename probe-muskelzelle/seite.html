@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Probe: Muskelzelle, hell und Tiefsee</title>
+<style>
+  :root { --text:#16323d; --dim:#3c5b66; --linie:rgba(22,50,61,.55); --glas:rgba(255,255,255,.62); --rahmen:rgba(22,50,61,.18); --akzent:#0d6f8c; --rot:#b3392b; --hof:rgba(255,255,255,.85); --aktiv:#16323d; --aktivtext:#fff; }
+  .tiefsee { --text:#eaf6f8; --dim:#a5c6ce; --linie:rgba(232,244,246,.5); --glas:rgba(6,26,34,.72); --rahmen:rgba(143,239,255,.26); --akzent:#8fefff; --rot:#ff9a86; --hof:rgba(0,8,12,.9); --aktiv:#8fefff; --aktivtext:#04202a; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; overflow:hidden; background:#b9cdd3; color:var(--text); font:400 14px/1.45 "Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif; }
+  body.tiefsee { background:#04161e; }
+  canvas#welt { position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  canvas#welt.zieht { cursor:grabbing; }
+  header { position:fixed; left:32px; top:24px; pointer-events:none; text-shadow:0 0 14px var(--hof), 0 0 4px var(--hof); }
+  h1 { margin:0; font:400 38px/1.1 Georgia,"Times New Roman",serif; }
+  header p { margin:6px 0 0; font-size:14px; }
+  #mass { margin-top:12px; display:flex; align-items:center; gap:8px; font-size:12px; }
+  #mass i { display:block; height:7px; border:1.5px solid currentColor; border-top:0; }
+  #farbe { position:fixed; right:28px; top:24px; display:flex; padding:4px; border-radius:12px; background:var(--glas); border:1px solid var(--rahmen); backdrop-filter:blur(10px); }
+  button { font:inherit; color:var(--text); min-height:40px; padding:0 16px; border-radius:9px; border:1px solid var(--rahmen); background:var(--glas); cursor:pointer; }
+  button:hover { border-color:var(--akzent); } button:focus-visible { outline:2px solid var(--akzent); outline-offset:2px; } button:disabled { opacity:.55; cursor:default; }
+  #farbe button { border-color:transparent; background:none; } #farbe button[aria-pressed=true], #lupe[aria-pressed=true] { background:var(--aktiv); color:var(--aktivtext); }
+  #linien { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; }
+  #linien line { stroke:var(--linie); } #linien circle { fill:var(--text); }
+  .marke { position:fixed; min-height:0; padding:4px 6px; border:0; background:none; white-space:nowrap; transform:translate(0,-50%); font-size:14px; font-weight:600; text-shadow:0 0 10px var(--hof), 0 0 5px var(--hof), 0 0 2px var(--hof); }
+  .marke.links { transform:translate(-100%,-50%); } .marke:hover { color:var(--akzent); }
+  footer { position:fixed; left:0; right:0; bottom:22px; margin:auto; width:min(780px,calc(100% - 24px)); display:flex; align-items:center; gap:14px; padding:12px 14px; border-radius:14px; background:var(--glas); border:1px solid var(--rahmen); backdrop-filter:blur(12px); }
+  footer canvas { flex:1; min-width:0; height:58px; } #zeile { position:fixed; left:0; right:0; bottom:118px; margin:auto; width:min(720px,calc(100% - 32px)); width:fit-content; max-width:min(720px,calc(100% - 24px)); padding:7px 14px; border-radius:10px; background:var(--glas); backdrop-filter:blur(10px); text-align:center; font-size:15px; pointer-events:none; }
+  #karte { position:fixed; right:28px; top:92px; width:320px; padding:18px; border-radius:14px; background:var(--glas); border:1px solid var(--rahmen); backdrop-filter:blur(16px); }
+  #karte h2 { margin:0 0 8px; font:400 22px/1.2 Georgia,serif; } #karte p { margin:0 0 14px; } [hidden] { display:none !important; }
+  #hinweis { position:fixed; right:28px; bottom:22px; width:190px; text-align:right; font-size:11px; color:var(--text); text-shadow:0 0 8px var(--hof), 0 0 3px var(--hof); pointer-events:none; }
+  @media (max-width:1240px) { #hinweis { bottom:auto; top:78px; } }
+  @media (max-width:720px) {
+    header { left:16px; top:14px; } h1 { font-size:27px; } header p { font-size:12px; max-width:215px; } #farbe { right:10px; top:10px; } #farbe button { padding:0 10px; min-height:44px; }
+    footer { flex-wrap:wrap; bottom:10px; gap:8px; padding:8px; } footer canvas { flex:1 0 100%; height:40px; } footer button { flex:1; min-height:44px; }
+    #zeile { bottom:126px; font-size:13px; } .marke { font-size:12px; } #hinweis { left:16px; right:auto; top:122px; text-align:left; width:200px; font-size:10px; }
+    #karte { left:10px; right:10px; top:auto; bottom:124px; width:auto; }
+  }
+</style>
+</head>
+<body>
+<canvas id="welt"></canvas>
+<svg id="linien"></svg><div id="marken"></div>
+<header><h1>Die Muskelzelle</h1><p>Ebene 5 von 6 · etwa ein Zehntel Millimeter lang</p><div id="mass"><i></i><span>10 µm (grob, Teile vergrößert)</span></div></header>
+<div id="farbe" role="group" aria-label="Farbwelt"><button data-f="hell">Hell</button><button data-f="tiefsee">Tiefsee</button></div>
+<div id="karte" hidden><h2></h2><p></p><button id="zu">Schließen</button></div>
+<div id="zeile" aria-live="polite"></div>
+<footer><canvas id="kurve" aria-label="EKG-Kurve"></canvas><button id="extra">Extraschlag auslösen</button><button id="lupe" aria-pressed="false">Zeitlupe</button></footer>
+<div id="hinweis">Probe. Vereinfachte Darstellung, medizinisch nicht gegengelesen. Ziehen = drehen, Mausrad = zoomen, Beschriftung antippen = Erklärung</div>
+<script src="three.min.js"></script>
+<script id="modell" type="text/plain">MODELL_DATEN</script>
+<script>
+'use strict';
+// ---------- Texte (die mit * sind neu, Entwurf 22.12.2026, ungeprüft; die anderen stehen so in quelle/herz.html) ----------
+const TEXTE = {
+  membran: ['Zellhülle', 'Die Hülle der Zelle ist elektrisch geladen. Kommt der Strom an, öffnen sich in ihr winzige Schleusen, und die Erregung läuft in Sekundenbruchteilen über die ganze Zelle. Dabei strömt auch Kalzium ein, das Startsignal für die Muskelfäden.'],
+  kern: ['Zellkern', 'Er enthält den Bauplan der Zelle. Herzmuskelzellen teilen sich nach der Kindheit kaum noch. Die meisten begleiten dich ein Leben lang.'],
+  mito: ['Mitochondrien', 'Die Kraftwerke der Zelle. Sie machen aus Sauerstoff und Nährstoffen die Energie für jeden Schlag. Weil das Herz nie Pause macht, sitzen in seinen Zellen besonders viele davon.'],
+  fibr: ['Muskelfäden (Myofibrillen)', 'Lange Stränge, die die Zelle der Länge nach durchziehen. Jeder Strang ist eine Kette aus vielen gleichen Gliedern, den Sarkomeren. Daher kommt das Streifenmuster.'],
+  glanz: ['Verbindung zur Nachbarzelle (Glanzstreifen)', 'An den Enden sind die Zellen fest miteinander verzahnt, damit der Zug von Zelle zu Zelle weitergeht. Winzige Poren lassen den Strom direkt überspringen. So schlagen alle Zellen einer Kammer fast gleichzeitig.'],
+  speicher: ['Kalziumspeicher', 'Ein feines Geflecht um jeden Muskelfaden. Bei jedem Schlag gibt es Kalzium frei, danach pumpt es das Kalzium wieder zurück. Erst dann kann der Muskel loslassen.'],          // *
+  gefaess: ['Haargefäß', 'Eines der feinsten Blutgefäße, kaum breiter als ein rotes Blutkörperchen. Hier geht der Sauerstoff aus dem Blut zur Muskelzelle hinüber.']                                        // *
+};
+const ZEILE = {
+  ruhe: 'Der Strom läuft über die Hülle (blau), der Speicher gibt Kalzium frei (goldene Punkte), dann zieht sich die Zelle zusammen.',
+  warte: 'Gleich kommt der Extraschlag …',
+  extra: 'Extraschlag: Der Strom kommt zu früh und von der anderen Seite. Die Zelle zieht nur schwach.',
+  pause: 'Pause: Der nächste normale Impuls trifft auf eine Zelle, die noch nicht wieder bereit ist.',
+  stark: 'Nach der längeren Pause fällt der nächste Schlag kräftiger aus.'
+};
+// Eine Farbwelt = Hintergrund, Licht und Tönung. Zum Nachjustieren nur hier drehen.
+const WELTEN = {
+  hell:    { oben: 0xe9f0ec, mitte: 0x9fc0cb, unten: 0x5f8b9e, nebel: 0xa9c6cf, nebelStark: 0.020, himmel: 0xffffff, boden: 0xd6a9a4, hemi: 0.75, haupt: 0xfff1dd, hauptS: 3.0, rand: 0xbfe9ff, randS: 1.7, env: 0.85, glut: 0.05, saum: 0xfff0ea, saumS: 0.30, belicht: 0.92, vign: 0.22, ferne: 0xc79fb0, staub: 1.0, tief: 0x7a2f4a },
+  tiefsee: { oben: 0x1c5a6b, mitte: 0x0b303e, unten: 0x05202b, nebel: 0x0a2b38, nebelStark: 0.045, himmel: 0x9fdcec, boden: 0x1a0c18, hemi: 0.42, haupt: 0xffe6cf, hauptS: 2.7, rand: 0x4fdcff, randS: 3.4, env: 0.32, glut: 0.10, saum: 0x5fdcff, saumS: 0.42, belicht: 0.98, vign: 0.62, ferne: 0x1f6f80, staub: 1.5, tief: 0x35102c }
+};
+const handy = matchMedia('(max-width:720px), (pointer:coarse)').matches;
+const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const gauss = (x, s) => Math.exp(-x * x / (2 * s * s));
+let saat = 11; const zuf = () => { saat = (saat * 16807) % 2147483647; return saat / 2147483647; };
+const $ = id => document.getElementById(id);
+
+async function auspacken() {
+  const s = atob($('modell').textContent.trim()), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+  const b = await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();
+  const n = new DataView(b).getUint32(0, true);
+  return { kopf: JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), b, ab: 4 + n };
+}
+
+(async () => {
+const { kopf, b: puffer, ab } = await auspacken();
+const renderer = new THREE.WebGLRenderer({ canvas: $('welt'), antialias: false, powerPreference: 'high-performance' });
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(0xffffff, 0.02);
+const camera = new THREE.PerspectiveCamera(32, 1, 0.5, 60);
+
+// ---------- Licht ----------
+const hemi = new THREE.HemisphereLight(); scene.add(hemi);
+const haupt = new THREE.DirectionalLight(); haupt.position.set(-3.2, 6, 6.5); scene.add(haupt);
+haupt.castShadow = true; haupt.shadow.mapSize.setScalar(handy ? 1024 : 2048); haupt.shadow.bias = -0.0006; haupt.shadow.normalBias = 0.022; haupt.shadow.radius = 5;
+Object.assign(haupt.shadow.camera, { left: -4.2, right: 4.2, top: 3, bottom: -3, near: 1, far: 18 });
+const rand = new THREE.DirectionalLight(); rand.position.set(5, 2.5, -6); scene.add(rand);
+// Umgebung für weiche Spiegelungen: ein kleines "Fotostudio" mit Leuchtflächen
+const env = {};
+{
+  const pm = new THREE.PMREMGenerator(renderer);
+  for (const [name, w] of Object.entries(WELTEN)) {
+    const s = new THREE.Scene(), g = new THREE.SphereGeometry(20, 32, 16), c = [], p = g.attributes.position, o = new THREE.Color(w.oben), m = new THREE.Color(w.mitte), u = new THREE.Color(w.unten), f = new THREE.Color();
+    for (let i = 0; i < p.count; i++) { const y = p.getY(i) / 20; if (y > 0) f.lerpColors(m, o, y); else f.lerpColors(m, u, -y); c.push(f.r, f.g, f.b); }
+    g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); s.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
+    const flaeche = (x, y, z, b, h, st, farbe) => { const q = new THREE.Mesh(new THREE.PlaneGeometry(b, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(farbe).multiplyScalar(st), side: THREE.DoubleSide })); q.position.set(x, y, z); q.lookAt(0, 0, 0); s.add(q); };
+    flaeche(-7, 9, 8, 9, 5, 5, 0xfff4e6); flaeche(10, 3, -7, 4, 10, 4, w.rand); flaeche(2, -9, 6, 10, 3, 0.8, 0xffb8a8);
+    env[name] = pm.fromScene(s, 0.03).texture;
+  }
+}
+
+// ---------- Gewebe-Material: feines Korn, eingebackene Schattentiefe, heller Saum wie bei durchscheinendem Gewebe ----------
+const U = { uT: { value: -10 }, uMode: { value: 0 }, uSaum: { value: new THREE.Color() }, uSaumS: { value: 0.3 }, uGlut: { value: 0.05 }, uTief: { value: new THREE.Color() }, uCa: { value: 0 }, uSarko: { value: kopf.sarko } };
+function gewebe(o) {        // o: korn, fein = Stärke/Maß des Reliefs; streifen = Muskelstreifen; welle = Stromwelle; ca = leuchtet mit Kalzium
+  const mat = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: o.rau ?? 0.5, clearcoat: o.lack ?? 0.35, clearcoatRoughness: 0.4, side: o.seiten ?? THREE.FrontSide });
+  mat.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, U);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aAo; varying float vAo; varying vec3 vP; varying float vIx;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        vAo = aAo; vP = position; vIx = position.x;
+        #ifdef USE_INSTANCING
+          vP += instanceMatrix[3].xyz * 3.0; vIx = instanceMatrix[3].x;
+        #endif`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+        varying float vAo; varying vec3 vP; varying float vIx; uniform float uT, uMode, uSaumS, uGlut, uCa, uSarko; uniform vec3 uSaum, uTief; uniform mat3 normalMatrix;
+        #define nm normalMatrix
+        float hs(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+        float ns(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+          return mix(mix(mix(hs(i), hs(i + vec3(1,0,0)), f.x), mix(hs(i + vec3(0,1,0)), hs(i + vec3(1,1,0)), f.x), f.y),
+                     mix(mix(hs(i + vec3(0,0,1)), hs(i + vec3(1,0,1)), f.x), mix(hs(i + vec3(0,1,1)), hs(i + vec3(1,1,1)), f.x), f.y), f.z); }
+        float relief(vec3 p) { return ${o.streifen ? 'ns(p * vec3(9.0, 52.0, 52.0)) * 0.7 + ns(p * vec3(70.0, 30.0, 30.0)) * 0.3' : `ns(p * ${(o.fein ?? 26).toFixed(1)}) * 0.65 + ns(p * ${((o.fein ?? 26) * 2.3).toFixed(1)}) * 0.35`}; }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        float ao = pow(clamp(vAo, 0.0, 1.0), 0.55), rel = relief(vP);
+        ${o.streifen ? `{ float ph = abs(fract(vP.x / uSarko) - 0.5) * 2.0;                       // 1 = Endscheibe, 0 = Mitte
+          vec3 dunkel = vec3(0.56, 0.085, 0.075), hell = vec3(0.90, 0.44, 0.34);
+          vec3 st = mix(dunkel, hell, smoothstep(0.50, 0.66, ph)); st = mix(st, vec3(0.74, 0.22, 0.17), (1.0 - smoothstep(0.0, 0.16, ph)) * 0.8);
+          st = mix(st, vec3(0.30, 0.03, 0.06), smoothstep(0.88, 0.95, ph)); diffuseColor.rgb = mix(st, diffuseColor.rgb, 0.12); }` : ''}
+        diffuseColor.rgb *= 0.80 + 0.40 * rel;
+        diffuseColor.rgb = mix(diffuseColor.rgb * mix(uTief * 1.6, vec3(1.0), 0.25), diffuseColor.rgb, smoothstep(0.0, 0.75, ao));   // Tiefen werden farbig statt schwarz`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        { float e = ${o.streifen ? '0.006' : (0.12 / (o.fein ?? 26)).toFixed(5)}; vec3 gr = vec3(relief(vP + vec3(e, 0, 0)), relief(vP + vec3(0, e, 0)), relief(vP + vec3(0, 0, e))) - rel;
+          gr = nm * gr / e * ${(o.korn ?? 0.012).toFixed(4)}; gr -= normal * dot(gr, normal); normal = normalize(normal - gr); }`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        { float fr = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 2.6);
+          totalEmissiveRadiance += (uSaum * uSaumS * fr * (0.35 + diffuseColor.rgb) + diffuseColor.rgb * uGlut) * ao;
+          ${o.welle ? `float u = (vIx + 3.4) / 6.8, dA = uT - mix(u * 0.09, (1.0 - u) * 0.12, uMode);
+          float w = clamp(exp(-dA * dA / 0.0005) + 0.5 * step(0.0, dA) * exp(-max(dA, 0.0) / 0.04), 0.0, 1.0);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.34, 0.72), w * 0.85); totalEmissiveRadiance += vec3(0.02, 0.42, 1.0) * w * w * 0.75;` : ''}
+          ${o.ca ? 'totalEmissiveRadiance += vec3(1.0, 0.62, 0.14) * uCa * 0.45;' : ''} }`)
+      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= ao; reflectedLight.indirectSpecular *= ao; reflectedLight.directSpecular *= smoothstep(0.0, 0.5, ao);');
+  };
+  mat.customProgramCacheKey = () => JSON.stringify(o); return mat;
+}
+const linear = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }, LIN = Float32Array.from({ length: 256 }, (_, i) => linear(i));
+function geo(name) {
+  const m = kopf.netze[name], g = new THREE.BufferGeometry(), p16 = new Int16Array(puffer, ab + m.p, m.n * 3), p = Float32Array.from(p16, v => v / 32767 * 8), c8 = new Uint8Array(puffer, ab + m.c, m.n * 4), c = new Float32Array(m.n * 3), ao = new Float32Array(m.n);
+  for (let i = 0; i < m.n; i++) { c[i * 3] = LIN[c8[i * 4]]; c[i * 3 + 1] = LIN[c8[i * 4 + 1]]; c[i * 3 + 2] = LIN[c8[i * 4 + 2]]; ao[i] = c8[i * 4 + 3] / 255; }
+  g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(puffer, ab + m.nn, m.n * 3), 3, true));
+  g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.setAttribute('aAo', new THREE.BufferAttribute(ao, 1));
+  g.setIndex(new THREE.BufferAttribute(m.k ? new Uint16Array(puffer, ab + m.t, m.i) : new Uint32Array(puffer, ab + m.t, m.i), 1)); return g;
+}
+const alles = new THREE.Group(); scene.add(alles);
+const zelle = new THREE.Group(); alles.add(zelle);                         // zieht sich bei jedem Schlag zusammen
+const teil = (name, mat, wohin = zelle) => { const m = new THREE.Mesh(geo(name), mat); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; wohin.add(m); return m; };
+const mHaut = gewebe({ welle: 1, korn: 0.030, fein: 24, rau: 0.46 });
+teil('huelle', mHaut); teil('nachbarL', gewebe({ welle: 1, korn: 0.045, fein: 17, rau: 0.5 })); teil('nachbarR', gewebe({ welle: 1, korn: 0.045, fein: 17, rau: 0.5 }));
+teil('glanzL', gewebe({ welle: 1, korn: 0.035, fein: 30 })); teil('glanzR', gewebe({ welle: 1, korn: 0.035, fein: 30 }));
+teil('faeden', gewebe({ streifen: 1, korn: 0.016, rau: 0.44, lack: 0.45 }));
+teil('speicher', gewebe({ ca: 1, korn: 0.006, fein: 40, rau: 0.34, lack: 0.6 }));
+teil('kern', gewebe({ korn: 0.014, fein: 34, rau: 0.4 })); teil('chromatin', gewebe({ korn: 0.012, fein: 42, rau: 0.42, lack: 0.5 })); teil('kernkoerper', gewebe({ korn: 0.012, fein: 40 }));
+teil('gefaess', gewebe({ korn: 0.030, fein: 16, rau: 0.45 }), alles);
+const h = new THREE.Object3D();
+const vielfach = (g, mat, n, wohin, schatten = true) => { const m = new THREE.InstancedMesh(g, mat, n); m.frustumCulled = false; m.castShadow = schatten; m.receiveShadow = true; wohin.add(m); return m; };
+const mMito = gewebe({ korn: 0.05, fein: 5, rau: 0.4, lack: 0.55 });
+for (const [art, liste] of Object.entries(kopf.inst)) {
+  const m = vielfach(geo(art), mMito, liste.length, zelle);
+  liste.forEach((e, i) => { h.position.set(e[0], e[1], e[2]); h.quaternion.set(e[3], e[4], e[5], e[6]); h.scale.setScalar(e[7]); h.updateMatrix(); m.setMatrixAt(i, h.matrix);
+    m.setColorAt(i, new THREE.Color().setScalar(0.35 + 0.65 * Math.pow(e[8], 0.6))); });
+}
+h.quaternion.identity();
+const kugel = (d, farbe) => { const g = new THREE.IcosahedronGeometry(1, d); const n = g.attributes.position.count; g.setAttribute('normal', g.attributes.position.clone()); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3)); g.setAttribute('aAo', new THREE.BufferAttribute(new Float32Array(n).fill(1), 1)); return g; };
+{ // Eiweiße auf der Hülle
+  const FARB = [0xf7cfc6, 0xe58d97, 0xf9e3cf, 0xcf7f9d].map(f => new THREE.Color(f)), m = vielfach(kugel(1), gewebe({ welle: 1, korn: 0.02, fein: 3, rau: 0.4 }), kopf.eiweiss.length, zelle, false);
+  kopf.eiweiss.forEach((e, i) => { h.position.set(e[0], e[1], e[2]); h.scale.setScalar(e[3]); h.updateMatrix(); m.setMatrixAt(i, h.matrix); m.setColorAt(i, FARB[e[4]]); });
+  const r = new THREE.TorusGeometry(0.03, 0.011, 6, 12); r.setAttribute('aAo', new THREE.BufferAttribute(new Float32Array(r.attributes.position.count).fill(1), 1)); r.setAttribute('color', new THREE.BufferAttribute(new Float32Array(r.attributes.position.count * 3).fill(1), 3));
+  const p = vielfach(r, gewebe({ korn: 0.0, rau: 0.4 }), kopf.poren.length, zelle, false), z = new THREE.Vector3(0, 0, 1), v = new THREE.Vector3();   // Kernporen
+  kopf.poren.forEach((q, i) => { h.position.set(...q).multiplyScalar(1.03); v.set(q[0] / .46, q[1] / .137, q[2] / .137).normalize(); h.quaternion.setFromUnitVectors(z, v); h.scale.setScalar(1); h.updateMatrix(); p.setMatrixAt(i, h.matrix); p.setColorAt(i, new THREE.Color(0xc9b6f5)); });
+  h.quaternion.identity();
+}
+// ---------- Blutkörperchen im Haargefäß ----------
+const N_BLUT = 15, bahn = x => [-1.78 + 0.16 * Math.sin(x * 0.55 + 0.6), 0.42 + 0.15 * Math.sin(x * 0.4)];
+let blut; {
+  const pr = []; for (let i = 0; i <= 26; i++) { const a = -Math.PI / 2 + i / 26 * Math.PI, r = Math.cos(a), y = Math.sin(a) * (0.10 + 0.42 * r * r); pr.push(new THREE.Vector2(Math.max(0.0001, r), y)); }
+  const g = new THREE.LatheGeometry(pr, 32), n = g.attributes.position.count; g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3)); g.setAttribute('aAo', new THREE.BufferAttribute(new Float32Array(n).fill(0.9), 1));
+  blut = vielfach(g, gewebe({ korn: 0.03, fein: 7, rau: 0.36, lack: 0.6, seiten: THREE.DoubleSide }), N_BLUT, alles); for (let i = 0; i < N_BLUT; i++) blut.setColorAt(i, new THREE.Color(i % 3 ? 0xd2362f : 0xdf5145));
+}
+const BL = Array.from({ length: N_BLUT }, (_, i) => ({ x: -7 + i * 14 / N_BLUT, r: zuf() * 6, k: zuf() * 6 })); let weg = 0;
+function blutBewegen(dt, schub) {
+  weg += dt * (0.22 + 1.1 * schub);
+  BL.forEach((c, i) => { const x = ((c.x + weg + 7) % 14 + 14) % 14 - 7, [y, z] = bahn(x);
+    h.position.set(x, y + 0.05 * Math.sin(c.k), z + 0.05 * Math.cos(c.k)); h.rotation.set(0.25 * Math.sin(c.k + weg), 0.4 * Math.sin(c.r), 1.05 + 0.35 * Math.sin(c.r + weg * 0.7)); h.scale.setScalar(0.33); h.updateMatrix(); blut.setMatrixAt(i, h.matrix); });
+  blut.instanceMatrix.needsUpdate = true; h.rotation.set(0, 0, 0);
+}
+// ---------- Umgebung: ferne Zellen, Bindegewebsfasern, schwebende Teilchen ----------
+const mFern = new THREE.MeshStandardMaterial({ roughness: 0.6 });
+[[-4.5, 3.4, -7, 1.5, 0.25], [4.2, 4.4, -9, 1.8, -0.2], [0, 0.6, -8.5, 1.7, 0.1], [6, -2.6, -6.5, 1.3, 0.3], [-6.5, -3.4, -6, 1.3, -0.25]].forEach(([x, y, z, r, d]) => {
+  const g = new THREE.CapsuleGeometry(r, 13, 10, 40, 1); g.rotateZ(Math.PI / 2 + d); const m = new THREE.Mesh(g, mFern); m.position.set(x, y, z); alles.add(m); });
+const mFaser = new THREE.MeshStandardMaterial({ color: 0xf3e6cf, roughness: 0.55 });
+for (let i = 0; i < 15; i++) {
+  const vorn = i < 2, z = vorn ? 2.6 + i * 0.5 : -1.5 - zuf() * 2.8, x0 = -8 + zuf() * 4, y0 = vorn ? (i ? 2.6 : -2.9) : -3 + zuf() * 6, y1 = vorn ? y0 + (i ? 0.7 : -0.6) : -3 + zuf() * 6, p = [];
+  for (let k = 0; k < 9; k++) p.push(new THREE.Vector3(x0 + k * 2, y0 + (y1 - y0) * k / 8 + 0.25 * Math.sin(k * 1.3 + i), z + 0.2 * Math.sin(k + i * 2)));
+  const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p), 80, 0.02 + zuf() * 0.035, 7), mFaser); alles.add(m);
+}
+const TF = [0xc9dd6b, 0xf6ead0, 0xf2a07e, 0x86d9c4, 0xf4c6d2], N_T = handy ? 130 : 260, mStaub = new THREE.MeshPhysicalMaterial({ roughness: 0.3, clearcoat: 0.6 });
+const teilchen = vielfach(new THREE.IcosahedronGeometry(1, 3), mStaub, N_T, scene, false), TL = Array.from({ length: N_T }, (_, i) => {
+  let x, y, z; do { x = (zuf() - .5) * 13; y = (zuf() - .5) * 7.5; z = -4.5 + zuf() * 8; } while ((Math.abs(y) < 1.25 && z < 1.4 && z > -1.3) || (z >= 1.2 && Math.abs(x) < 4.5 && y > -2.6 && y < 1.7));
+  teilchen.setColorAt(i, new THREE.Color(TF[Math.floor(zuf() * 5)])); return { x, y, z, r: 0.018 + Math.pow(zuf(), 3) * 0.13, p: zuf() * 6.28 }; });
+// Kalzium: goldene Funken, die beim Schlag aus dem Speicher treten
+const N_CA = 420, sp = geo('speicher').attributes, CA = Array.from({ length: N_CA }, () => { const i = Math.floor(zuf() * sp.position.count); return { p: new THREE.Vector3().fromBufferAttribute(sp.position, i), n: new THREE.Vector3().fromBufferAttribute(sp.normal, i), w: 0.05 + zuf() * 0.13, t: zuf() * 0.05 }; });
+const mCa = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffc23a).multiplyScalar(1.5) }), kalzium = vielfach(new THREE.IcosahedronGeometry(1, 1), mCa, N_CA, zelle, false); kalzium.receiveShadow = false;
+
+// ---------- Hintergrund und Tiefenunschärfe ----------
+const himmel = new THREE.Mesh(new THREE.SphereGeometry(40, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, c: { value: new THREE.Color() } },
+  vertexShader: 'varying vec3 p; void main(){ p = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: 'varying vec3 p; uniform vec3 a, b, c; void main(){ float t = p.y * 2.6 - p.x * 0.7; gl_FragColor = vec4(t > 0.0 ? mix(b, a, smoothstep(0.0, 1.0, t)) : mix(b, c, smoothstep(0.0, 1.0, -t)), 1.0); }' }));
+himmel.renderOrder = -1; himmel.frustumCulled = false; scene.add(himmel);
+const ziel = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(4, 4) });
+ziel.depthTexture.type = THREE.UnsignedIntType;
+const linse = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, defines: { TAPS: handy ? 26 : 48 },
+  uniforms: { bild: { value: ziel.texture }, tiefe: { value: ziel.depthTexture }, px: { value: new THREE.Vector2() }, scharf: { value: 10 }, tiefeS: { value: 1.6 }, maxR: { value: 14 }, vign: { value: 0.3 } },
+  vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+  fragmentShader: `varying vec2 v; uniform sampler2D bild, tiefe; uniform vec2 px; uniform float scharf, tiefeS, maxR, vign;
+    float z(vec2 u) { float d = texture2D(tiefe, u).x * 2.0 - 1.0; return 2.0 * 0.5 * 60.0 / (60.5 - d * 59.5); }
+    float kreis(float t) { float a = max(0.0, abs(t - scharf) - tiefeS); return clamp(a / t * 4.2, 0.0, 1.0) * maxR; }
+    void main() {
+      float zm = z(v), cm = kreis(zm), ges = 1.0; vec3 s = min(texture2D(bild, v).rgb, vec3(6.0));
+      float dreh = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) * 0.9;
+      for (int i = 1; i < TAPS; i++) { float fi = float(i), r = sqrt(fi / float(TAPS)) * maxR, w = fi * 2.39996 + dreh; vec2 u = v + vec2(cos(w), sin(w)) * r * px;
+        float zs = z(u), cs = kreis(zs); if (zs > zm) cs = min(cs, cm * 2.0); float m = smoothstep(r - 1.2, r + 1.2, cs);
+        s += mix(s / ges, min(texture2D(bild, u).rgb, vec3(6.0)), m); ges += 1.0; }
+      gl_FragColor = vec4(s / ges, 1.0); vec2 q = v - 0.5; gl_FragColor.rgb *= 1.0 - vign * smoothstep(0.25, 0.95, length(q) * 1.25);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }` });
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const flach = new THREE.Scene(), fk = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), voll = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), linse); voll.frustumCulled = false; flach.add(voll);
+
+let welt = 'hell';
+function weltSetzen(name) {
+  welt = name; const w = WELTEN[name], F = f => new THREE.Color(f); document.body.classList.toggle('tiefsee', name === 'tiefsee');
+  scene.fog.color.set(w.nebel); scene.fog.density = w.nebelStark; scene.environment = env[name];
+  hemi.color.set(w.himmel); hemi.groundColor.set(w.boden); hemi.intensity = w.hemi; haupt.color.set(w.haupt); haupt.intensity = w.hauptS; rand.color.set(w.rand); rand.intensity = w.randS;
+  scene.traverse(o => { if (o.material && 'envMapIntensity' in o.material) o.material.envMapIntensity = w.env; });
+  U.uSaum.value.set(w.saum); U.uSaumS.value = w.saumS; U.uGlut.value = w.glut; U.uTief.value.set(w.tief); renderer.toneMappingExposure = w.belicht; linse.uniforms.vign.value = w.vign;
+  mFern.color.set(w.ferne); himmel.material.uniforms.a.value.set(w.oben); himmel.material.uniforms.b.value.set(w.mitte); himmel.material.uniforms.c.value.set(w.unten);
+  document.querySelectorAll('#farbe button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === name)); history.replaceState(null, '', '#' + name); kurveNeu();
+}
+
+// ---------- Herzschlag: Takt und Extraschlag wie in quelle/herz.html (Ruhepuls 60) ----------
+const TAKT = 1, AV_PAUSE = 0.16, SYST = 0.30, REFR = 0.55;
+let sim = 0, tempo = 1, naechster = 0.4, wartend = null, letzte = -10, kraft = 1, nachExtra = false, gewuenscht = false, starkBis = 0; const ereignisse = [];
+function schlag(t, extra) {
+  letzte = t; U.uMode.value = extra ? 1 : 0; kraft = extra ? 0.45 : nachExtra ? 1.4 : 1; ereignisse.push({ art: extra ? 'E' : 'K', t });
+  if (extra) { nachExtra = true; $('zeile').textContent = ZEILE.extra; } else if (nachExtra) { nachExtra = false; starkBis = t + 2.6; $('zeile').textContent = ZEILE.stark; }
+}
+function schritt(dt) {
+  sim += dt;
+  if (sim >= naechster) { ereignisse.push({ art: 'V', t: naechster }); wartend = naechster + AV_PAUSE; naechster += TAKT; }
+  if (wartend !== null && sim >= wartend) { if (wartend < letzte + REFR) { if (nachExtra) $('zeile').textContent = ZEILE.pause; } else schlag(wartend, false); wartend = null; }
+  const seit = sim - letzte; if (gewuenscht && wartend === null && seit >= 0.45 && seit <= 0.72) { gewuenscht = false; schlag(sim, true); }
+  if (starkBis && sim > starkBis) { starkBis = 0; $('zeile').textContent = ZEILE.ruhe; $('extra').disabled = false; }
+  while (ereignisse.length && ereignisse[0].t < sim - 5) ereignisse.shift();
+}
+function ekg(t) { let y = 0; for (const e of ereignisse) { const d = t - e.t; if (d < -0.1 || d > 0.7) continue;
+  if (e.art === 'V') y += 0.13 * gauss(d - 0.05, 0.022); else if (e.art === 'K') y += -0.08 * gauss(d - 0.022, 0.007) + gauss(d - 0.04, 0.009) - 0.2 * gauss(d - 0.058, 0.008) + 0.25 * gauss(d - 0.301, 0.045);
+  else y += 1.1 * gauss(d - 0.075, 0.03) - 0.45 * gauss(d - 0.3, 0.07); } return y; }
+const kv = $('kurve'), kx = kv.getContext('2d'), FENSTER = 4; let gezeichnet = 0;
+function kurveNeu() { const d = Math.min(devicePixelRatio, 2); kv.width = kv.clientWidth * d; kv.height = kv.clientHeight * d; gezeichnet = Math.max(0, sim - FENSTER * 0.95); }
+function kurve() { const w = kv.width, H = kv.height, d = 1 / 300; kx.lineWidth = H / 32; kx.lineCap = 'round'; kx.strokeStyle = getComputedStyle(document.body).getPropertyValue('--rot');
+  for (let t = gezeichnet; t < sim; t += d) { const t2 = Math.min(t + d, sim), x1 = t % FENSTER / FENSTER * w, x2 = t2 % FENSTER / FENSTER * w; if (x2 < x1) continue; kx.clearRect(x2, 0, w * 0.04, H);
+    kx.beginPath(); kx.moveTo(x1, H * .72 - ekg(t) * H * .58); kx.lineTo(x2, H * .72 - ekg(t2) * H * .58); kx.stroke(); } gezeichnet = sim; }
+
+// ---------- Beschriftungen ----------
+const MARKEN = [
+  { t: 'membran', o: [2.3, 0.72, 0.68], dx: 70, dy: -170, n: 'Zellhülle' }, { t: 'kern', o: [0.05, 0.12, 0.42], dx: 20, dy: -215, n: 'Zellkern' },
+  { t: 'fibr', o: [-0.05, -0.36, 0.72], dx: 110, dy: 185, n: 'Muskelfäden' }, { t: 'glanz', o: [2.68, -0.05, 1.0], dx: 70, dy: 30, n: 'Verbindung zur Nachbarzelle' },
+  { t: 'gefaess', o: [1.9, -1.62, 0.95], dx: 130, dy: 60, n: 'Haargefäß' }, { t: 'mito', o: [0, 0, 0], dx: 30, dy: -150, n: 'Mitochondrien' }, { t: 'speicher', o: [0, 0, 0], dx: -110, dy: 175, n: 'Kalziumspeicher' }];
+{ // die zwei Punkte für Mitochondrien und Speicher sitzen auf echten Teilen
+  const auf = kopf.inst.mitoauf.filter(e => e[0] > 0.7 && e[0] < 1.6).sort((a, b) => (b[1] * .52 + b[2] * .85) - (a[1] * .52 + a[2] * .85))[0] ?? kopf.inst.mitoauf[0]; MARKEN[5].o = [auf[0], auf[1] + 0.03, auf[2] + 0.05];
+  const fp = geo('faeden').attributes.position; let bf = -9; for (let i = 0; i < fp.count; i++) { const y = fp.getY(i), z = fp.getZ(i); if (Math.abs(fp.getX(i) + 0.05) < 0.03 && y > -0.62 && y < -0.1 && z > bf) { bf = z; MARKEN[2].o = [fp.getX(i), y, z]; } }
+  let best = -9; for (let i = 0; i < sp.position.count; i += 23) { const x = sp.position.getX(i), y = sp.position.getY(i), z = sp.position.getZ(i), g = y * .3 + z - Math.abs(x + 1.6) * 0.8 - (Object.values(kopf.inst).flat().some(e => Math.abs(e[0] - x) < e[7] * 1.05 && Math.hypot(e[1] - y, e[2] - z) < 0.2) ? 2 : 0); if (g > best) { best = g; MARKEN[6].o = [x, y, z]; } }
+}
+const svg = $('linien'), NS = 'http://www.w3.org/2000/svg', vv = new THREE.Vector3();
+for (const m of MARKEN) { m.l = svg.appendChild(document.createElementNS(NS, 'line')); m.k = svg.appendChild(document.createElementNS(NS, 'circle')); m.k.setAttribute('r', 3);
+  m.el = $('marken').appendChild(document.createElement('button')); m.el.className = 'marke'; m.el.textContent = m.n; m.v = new THREE.Vector3(...m.o);
+  m.el.onclick = () => { $('karte').hidden = false; $('karte').querySelector('h2').textContent = TEXTE[m.t][0]; $('karte').querySelector('p').textContent = TEXTE[m.t][1]; }; }
+$('zu').onclick = () => { $('karte').hidden = true; };
+function marken() {
+  const f = Math.max(0.42, Math.min(1, innerWidth / 1300));
+  for (const m of MARKEN) { vv.copy(m.v).applyMatrix4(m.t === 'gefaess' ? alles.matrixWorld : zelle.matrixWorld).project(camera); const x = (vv.x + 1) / 2 * innerWidth, y = (1 - vv.y) / 2 * innerHeight, b = m.el.offsetWidth, da = x > 4 && x < innerWidth - 4 && y > 4 && y < innerHeight - 4; for (const q of [m.el, m.l, m.k]) q.style.visibility = da ? '' : 'hidden'; let lx = x + m.dx * f; const ly = y + m.dy * f, li = m.dx < 0;
+    lx = li ? Math.max(b + 6, lx) : Math.min(innerWidth - b - 6, lx); m.el.classList.toggle('links', li); m.el.style.left = lx + 'px'; m.el.style.top = ly + 'px';
+    m.l.setAttribute('x1', x); m.l.setAttribute('y1', y); m.l.setAttribute('x2', lx); m.l.setAttribute('y2', ly); m.k.setAttribute('cx', x); m.k.setAttribute('cy', y); }
+}
+// ---------- Bedienung ----------
+let gier = -0.30, neig = 0.20, gierS = gier, neigS = neig, zoom = 1, zoomS = 1, ruheSeit = 0; const finger = new Map(); let spreiz = 0;
+const c = $('welt');
+c.onpointerdown = e => { c.setPointerCapture(e.pointerId); finger.set(e.pointerId, [e.clientX, e.clientY]); c.classList.add('zieht'); spreiz = 0; };
+c.onpointermove = e => { const a = finger.get(e.pointerId); if (!a) return; if (finger.size === 1) { gierS += (e.clientX - a[0]) * 0.006; neigS = Math.max(-0.7, Math.min(1.1, neigS + (e.clientY - a[1]) * 0.005)); }
+  finger.set(e.pointerId, [e.clientX, e.clientY]); if (finger.size === 2) { const [p, q] = [...finger.values()], d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (spreiz) zoomS = Math.max(0.42, Math.min(1.5, zoomS * spreiz / d)); spreiz = d; } ruheSeit = 0; };
+c.onpointerup = c.onpointercancel = e => { finger.delete(e.pointerId); spreiz = 0; if (!finger.size) c.classList.remove('zieht'); };
+c.addEventListener('wheel', e => { e.preventDefault(); zoomS = Math.max(0.42, Math.min(1.5, zoomS * Math.exp(e.deltaY * 0.0009))); ruheSeit = 0; }, { passive: false });
+$('extra').onclick = () => { gewuenscht = true; $('extra').disabled = true; $('zeile').textContent = ZEILE.warte; };
+$('lupe').onclick = () => { tempo = tempo === 1 ? 0.2 : 1; $('lupe').setAttribute('aria-pressed', tempo !== 1); };
+document.querySelectorAll('#farbe button').forEach(b => b.onclick = () => weltSetzen(b.dataset.f));
+let stufe = Math.min(devicePixelRatio, handy ? 1.5 : 1.75);
+function groesse() {
+  const w = innerWidth, H = innerHeight; renderer.setPixelRatio(stufe); renderer.setSize(w, H, false); camera.aspect = w / H; camera.updateProjectionMatrix();
+  const W = Math.round(w * stufe), Hh = Math.round(H * stufe); ziel.setSize(W, Hh); linse.uniforms.px.value.set(1 / W, 1 / Hh); linse.uniforms.maxR.value = Math.max(7, Hh / 62); kurveNeu();
+}
+addEventListener('resize', groesse);
+
+// ---------- Bildschleife ----------
+let zuletzt = performance.now(), uhr = 0, gemessen = 0, bilder = 0; const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function bild(jetzt) {
+  const dt = Math.min(0.1, (jetzt - zuletzt) / 1000); zuletzt = jetzt; uhr += dt; ruheSeit += dt;
+  for (let r = dt * tempo; r > 0; r -= 0.008) schritt(Math.min(0.008, r));
+  const tk = sim - letzte, zug = kraft * smooth(0.05, 0.22, tk) * (1 - smooth(0.32, 0.62, tk)), ca = Math.min(1.2, kraft) * smooth(0.03, 0.10, tk) * (1 - smooth(0.22, 0.50, tk));
+  U.uT.value = tk; U.uCa.value = ca; zelle.scale.set(1 - 0.085 * zug, 1 + 0.045 * zug, 1 + 0.045 * zug);
+  for (let i = 0; i < N_CA; i++) { const q = CA[i], a = smooth(0.03 + q.t, 0.16 + q.t, tk) * (1 - smooth(0.30, 0.52, tk)); h.position.copy(q.p).addScaledVector(q.n, q.w * a); h.scale.setScalar(Math.max(0.0001, 0.0135 * Math.min(1, a * 2.5) * Math.min(1.1, 0.4 + 0.6 * kraft))); h.updateMatrix(); kalzium.setMatrixAt(i, h.matrix); }
+  kalzium.instanceMatrix.needsUpdate = true;
+  for (let i = 0; i < N_T; i++) { const q = TL[i]; h.position.set(q.x + 0.12 * Math.sin(uhr * 0.23 + q.p), q.y + 0.15 * Math.sin(uhr * 0.17 + q.p * 2), q.z + 0.1 * Math.cos(uhr * 0.2 + q.p)); h.scale.setScalar(q.r); h.updateMatrix(); teilchen.setMatrixAt(i, h.matrix); }
+  teilchen.instanceMatrix.needsUpdate = true;
+  blutBewegen(dt * tempo, gauss(tk - 0.25, 0.09) * kraft);
+  if (!still && ruheSeit > 4 && !finger.size) gierS += Math.sin(uhr * 0.18) * dt * 0.02;
+  const g = 1 - Math.exp(-dt * 9); gier += (gierS - gier) * g; neig += (neigS - neig) * g; zoom += (zoomS - zoom) * g;
+  const hoch = camera.aspect < 1, ab0 = hoch ? 12.5 : Math.max(8.6, 13.2 / camera.aspect), a = ab0 * zoom;
+  alles.rotation.set(0, 0, hoch ? -0.98 : -0.10);
+  const mx = 0.05, my = hoch ? -0.25 : -0.52;
+  camera.position.set(mx + Math.sin(gier) * Math.cos(neig) * a, my + Math.sin(neig) * a, Math.cos(gier) * Math.cos(neig) * a); camera.lookAt(mx, my, 0);
+  linse.uniforms.scharf.value = a - 0.35; linse.uniforms.tiefeS.value = 0.95 * Math.max(0.55, zoom);
+  scene.updateMatrixWorld(); renderer.setRenderTarget(ziel); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(flach, fk);
+  marken(); kurve(); $('mass').firstElementChild.style.width = (0.52 / (2 * Math.tan(camera.fov * Math.PI / 360) * a) * innerHeight) + 'px';
+  gemessen += dt; bilder++;                                              // ruckelt es, wird die Auflösung schrittweise gesenkt
+  if (gemessen > 2.5) { window.bildrate = bilder / gemessen; if (window.bildrate < 28 && stufe > 0.8) { stufe = Math.max(0.8, stufe * 0.82); groesse(); } gemessen = bilder = 0; }
+  window.bereit = true; requestAnimationFrame(bild);
+}
+$('zeile').textContent = ZEILE.ruhe; groesse(); weltSetzen(location.hash === '#tiefsee' ? 'tiefsee' : 'hell');
+window.probe = { stand: () => ({ sim, seit: sim - letzte, kraft, stufe, skala: zelle.scale.x, dreiecke: renderer.info.render.triangles }) };
+requestAnimationFrame(bild);
+})().catch(e => { console.error(e); $('zeile').textContent = 'Die 3D-Ansicht konnte nicht geladen werden. Bitte einen aktuellen Browser verwenden.'; });
+</script>
+</body>
+</html>

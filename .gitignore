@@ -28,3 +28,6 @@ node_modules/
 web/index.html
 # Zwischenstände
 quelle/*.vor-*.html
+
+# Probe: gebaute Datei (entsteht mit python baue.py)
+probe-muskelzelle/muskelzelle-probe.html
