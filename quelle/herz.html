@@ -116,6 +116,9 @@
     .tafel #klapp { display:block; width:100%; padding:2px 0 4px; border:0; background:none; font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--dim); text-align:right; }
     body.ohne-kurven .kurven, body.ohne-kurven .fuell { display:none; }
   }
+  /* Quellenangabe (Lizenzpflicht): am Handy ist .hinweis ausgeblendet, deshalb hier eine eigene Zeile */
+  .quelle-handy { display: none; }
+  @media (max-width: 760px) { .quelle-handy { display: block; position: fixed; left: 14px; right: 14px; top: 3px; font-size: 9px; line-height: 1.2; color: #a9c6cf; z-index: 5; pointer-events: none; } }
 </style>
 </head>
 <body>
@@ -140,6 +143,7 @@
 <svg id="linien" aria-hidden="true"></svg>
 <div id="marken"></div>
 
+<div class="quelle-handy">Körpermodell: BodyParts3D, © The Database Center for Life Science, CC BY 4.0, bearbeitet</div>
 <div class="hinweis">Vereinfachte Darstellung zum Verstehen.<br>Medizinisch noch nicht gegengelesen.<br>Körper: BodyParts3D, © The Database Center for Life Science, CC BY 4.0, bearbeitet.<br>Ziehen = drehen · Mausrad = zoomen<br>Teil oder Beschriftung anklicken = Erklärung</div>
 
 <div class="unten">
