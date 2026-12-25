@@ -17,6 +17,9 @@ Herzschlag.
 **Vereinfachte Darstellung zum Verstehen, medizinisch nicht gegengelesen.** Kein
 medizinisches Hilfsmittel.
 
+**Körpermodell der ersten Ebene:** BodyParts3D, © The Database Center for Life Science licensed under
+CC Attribution 4.0 International, bearbeitet (Einzelheiten: `quelle/modelle/LIZENZ-ANATOMIE.txt`).
+
 ## English
 
 Interactive 3D explainer of the human heartbeat (German UI), running in the browser:
@@ -30,6 +33,7 @@ learning, not medically reviewed.
 - `quelle/herz.html`: die Seite (Ablauf, Texte, Licht, Material)
 - `quelle/modelle/*.py`: die 3D-Formen, je Ebene ein Blender-Skript; das Ergebnis liegt als `.b64` daneben.
   Neu bauen: `blender -b --factory-startup --python-exit-code 1 --python <name>.py` (Blender 5.3)
+- `quelle/modelle/mensch.py` braucht zusätzlich die Rohdaten von BodyParts3D (Quelle steht oben im Skript, nicht im Projekt)
 - `quelle/three.min.js` – three.js r159 (MIT-Lizenz, © three.js authors)
 - `python baue.py` – bettet three.js und die sechs Modelle ein und schreibt `herz.html` und `web/index.html`
 - `pruefung/` – Playwright-Prüfskripte (Abläufe, Handy, Klappen, Belastung), laufen in Chrome mit Grafikkarte;

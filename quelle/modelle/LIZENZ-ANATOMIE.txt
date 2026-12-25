@@ -1,0 +1,8 @@
+mensch.b64 (Skelett, Zähne, Bandscheiben, Rippenknorpel, Luftröhre, Bronchien, Kehlkopf, Haut) stammt aus BodyParts3D 4.0:
+
+BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International
+https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html
+
+Geändert: Auswahl der Teile, Netze verkleinert, Haut geglättet, Knorpelspangen der Luftröhre betont, eingefärbt, verschoben und verkleinert.
+Die Lunge ist nicht aus dem Datensatz, sondern aus dem Innenraum des Brustkorbs abgeleitet. Das Herz ist eigene Arbeit.
+Die Namensnennung muss auf der Seite sichtbar bleiben.
